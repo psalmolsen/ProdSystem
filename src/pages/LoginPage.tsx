@@ -55,8 +55,8 @@ export function LoginPage() {
     <div className="flex min-h-screen w-full flex-col bg-[#F5F5F7] lg:flex-row">
       {/* ── Left Branding Panel ────────────────────────────────────── */}
       <div className="relative flex flex-col justify-between overflow-hidden bg-[#1D1D1F] p-8 text-white lg:w-[48%] xl:w-[45%] xl:p-14">
-        <div className="pointer-events-none absolute -top-24 -left-24 h-96 w-96 rounded-full bg-[#0071E3]/20 blur-[120px]" />
-        <div className="pointer-events-none absolute -bottom-24 -right-24 h-96 w-96 rounded-full bg-[#34C759]/15 blur-[120px]" />
+        <div className="pointer-events-none absolute -top-24 -left-24 h-96 w-96 rounded-full bg-white/5 blur-[100px]" />
+        <div className="pointer-events-none absolute -bottom-24 -right-24 h-96 w-96 rounded-full bg-white/5 blur-[100px]" />
 
         {/* Header & Logo */}
         <div className="relative z-10">
@@ -142,7 +142,7 @@ export function LoginPage() {
               >
                 {isSubmitting ? (
                   <>
-                    <Loader2 className="h-5 w-5 animate-spin text-[#0071E3]" />
+                    <Loader2 className="h-5 w-5 animate-spin text-[#1D1D1F]" />
                     <span>Signing in with Google...</span>
                   </>
                 ) : (

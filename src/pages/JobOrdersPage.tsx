@@ -14,6 +14,8 @@ import {
   Trash2,
 } from "lucide-react";
 import { PageShell, Panel } from "@/components/app/page-shell";
+import { JOB_ORDER_STATUSES } from "@/constants/statuses";
+import { CustomSelect } from "@/components/ui/custom-select";
 import { StatusBadge } from "@/components/app/status-badge";
 import type { JobOrder, JobOrderStatus, OtherWorkOrderItem, CylinderVariant } from "@/types/jobOrder";
 import {
@@ -25,7 +27,13 @@ import {
 import type { StatusKey } from "@/lib/ccb-data";
 import { cn } from "@/lib/utils";
 
-const STATUS_OPTIONS: JobOrderStatus[] = ["Active", "Pending", "Completed", "Cancelled"];
+const STATUS_OPTIONS: JobOrderStatus[] = [
+  "Pending",
+  "Ongoing",
+  "Finished",
+  "Delivered",
+  "Cancelled",
+];
 const CYLINDER_VARIANTS: CylinderVariant[] = ["11 kg", "22 kg", "50 kg"];
 
 function mapJobStatusToBadgeKey(status: JobOrderStatus): StatusKey {
@@ -33,9 +41,13 @@ function mapJobStatusToBadgeKey(status: JobOrderStatus): StatusKey {
     case "Pending":
       return "pending";
     case "Active":
+    case "Ongoing":
       return "processing";
     case "Completed":
+    case "Finished":
       return "completed";
+    case "Delivered":
+      return "delivered";
     case "Cancelled":
       return "rejected";
     default:
@@ -120,6 +132,19 @@ export function JobOrdersPage() {
       setError("Failed to delete Job Order from Firestore.");
     } finally {
       setDeletingId(null);
+    }
+  };
+
+  const handleQuickStatusChange = async (orderId: string, newStatus: JobOrderStatus) => {
+    setJobOrders((prev) =>
+      prev.map((jo) => (jo.id === orderId ? { ...jo, status: newStatus } : jo)),
+    );
+    try {
+      await updateJobOrder(orderId, { status: newStatus });
+    } catch (err) {
+      console.error("Failed to update status in Firestore:", err);
+      setError("Failed to update status in Firestore.");
+      loadData();
     }
   };
 
@@ -313,19 +338,11 @@ export function JobOrdersPage() {
           </div>
           <div className="flex items-center gap-3">
             <button
-              onClick={loadData}
-              className="inline-flex items-center gap-2 rounded-[10px] border border-[#D2D2D7] bg-white px-3.5 py-2 text-[13px] font-medium text-[#1D1D1F] transition hover:bg-[#F5F5F7]"
-              title="Refresh from Firestore"
-            >
-              <RefreshCw className={cn("h-4 w-4", loading && "animate-spin")} />
-              Refresh
-            </button>
-            <button
               onClick={openCreateModal}
-              className="inline-flex items-center gap-2 rounded-[10px] bg-[#0071E3] px-4 py-2 text-[13px] font-semibold text-white shadow-[0_2px_8px_rgba(0,113,227,0.25)] transition hover:bg-[#005bb5] cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-[10px] bg-[#1D1D1F] px-4 py-2 text-[13px] font-semibold text-white shadow-xs transition hover:bg-black cursor-pointer"
             >
               <Plus className="h-4 w-4" />
-              + New Job Order
+              New Job Order
             </button>
           </div>
         </div>
@@ -341,7 +358,7 @@ export function JobOrdersPage() {
                 placeholder="Search by JO#, Brand, or Custom Items..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full rounded-[10px] border border-[#D2D2D7] bg-[#F5F5F7] pl-9 pr-4 py-2 text-[13px] text-[#1D1D1F] outline-none transition focus:border-[#0071E3] focus:bg-white focus:ring-2 focus:ring-[#0071E3]/20"
+                className="w-full rounded-[10px] border border-[#D2D2D7] bg-[#F5F5F7] pl-9 pr-4 py-2 text-[13px] text-[#1D1D1F] outline-none transition focus:border-[#1D1D1F] focus:bg-white focus:ring-2 focus:ring-[#1D1D1F]/10"
               />
             </div>
 
@@ -354,7 +371,7 @@ export function JobOrdersPage() {
                 className={cn(
                   "rounded-full px-3 py-1 text-[12px] font-medium transition cursor-pointer",
                   statusFilter === "All"
-                    ? "bg-[#0071E3] text-white"
+                    ? "bg-[#1D1D1F] text-white"
                     : "bg-[#F5F5F7] text-[#6E6E73] hover:text-[#1D1D1F]",
                 )}
               >
@@ -369,7 +386,7 @@ export function JobOrdersPage() {
                     className={cn(
                       "rounded-full px-3 py-1 text-[12px] font-medium transition cursor-pointer",
                       statusFilter === st
-                        ? "bg-[#0071E3] text-white"
+                        ? "bg-[#1D1D1F] text-white"
                         : "bg-[#F5F5F7] text-[#6E6E73] hover:text-[#1D1D1F]",
                     )}
                   >
@@ -404,7 +421,7 @@ export function JobOrdersPage() {
                 {loading ? (
                   <tr>
                     <td colSpan={6} className="px-6 py-12 text-center text-[#6E6E73]">
-                      <RefreshCw className="mx-auto h-6 w-6 animate-spin text-[#0071E3]" />
+                      <RefreshCw className="mx-auto h-6 w-6 animate-spin text-[#1D1D1F]" />
                       <p className="mt-2 text-[13px]">Loading Job Orders from Firestore...</p>
                     </td>
                   </tr>
@@ -416,7 +433,7 @@ export function JobOrdersPage() {
                         No Job Orders found
                       </p>
                       <p className="text-[13px]">
-                        Click "+ New Job Order" above to create one.
+                        Click "New Job Order" above to create one.
                       </p>
                     </td>
                   </tr>
@@ -431,7 +448,7 @@ export function JobOrdersPage() {
                         key={order.id}
                         className="transition-colors hover:bg-[#F5F5F7]/50"
                       >
-                        <td className="px-6 py-4 font-bold text-[#0071E3]">
+                        <td className="px-6 py-4 font-semibold text-[#1D1D1F]">
                           {order.id}
                         </td>
                         <td className="px-6 py-4 font-semibold text-[#1D1D1F]">
@@ -441,7 +458,7 @@ export function JobOrdersPage() {
                           <div className="space-y-1.5 min-w-[280px]">
                             {v11 && (Number(v11.cnf || 0) > 0 || Number(v11.cf || 0) > 0 || Number(v11.cn || 0) > 0) && (
                               <div className="grid grid-cols-[45px_minmax(75px,auto)_minmax(60px,auto)_minmax(60px,auto)] items-center gap-x-3 text-[12px]">
-                                <span className="font-bold text-[#0071E3]">11kg:</span>
+                                <span className="font-bold text-[#1D1D1F]">11kg:</span>
                                 <span><span className="text-[#6E6E73] font-medium">CNF:</span> <span className="font-semibold text-[#1D1D1F]">{v11.cnf || 0}</span></span>
                                 <span><span className="text-[#6E6E73] font-medium">CF:</span> <span className="font-semibold text-[#1D1D1F]">{v11.cf || 0}</span></span>
                                 <span><span className="text-[#6E6E73] font-medium">CN:</span> <span className="font-semibold text-[#1D1D1F]">{v11.cn || 0}</span></span>
@@ -449,7 +466,7 @@ export function JobOrdersPage() {
                             )}
                             {v22 && (Number(v22.cnf || 0) > 0 || Number(v22.cf || 0) > 0 || Number(v22.cn || 0) > 0) && (
                               <div className="grid grid-cols-[45px_minmax(75px,auto)_minmax(60px,auto)_minmax(60px,auto)] items-center gap-x-3 text-[12px]">
-                                <span className="font-bold text-[#0071E3]">22kg:</span>
+                                <span className="font-bold text-[#1D1D1F]">22kg:</span>
                                 <span><span className="text-[#6E6E73] font-medium">CNF:</span> <span className="font-semibold text-[#1D1D1F]">{v22.cnf || 0}</span></span>
                                 <span><span className="text-[#6E6E73] font-medium">CF:</span> <span className="font-semibold text-[#1D1D1F]">{v22.cf || 0}</span></span>
                                 <span><span className="text-[#6E6E73] font-medium">CN:</span> <span className="font-semibold text-[#1D1D1F]">{v22.cn || 0}</span></span>
@@ -457,7 +474,7 @@ export function JobOrdersPage() {
                             )}
                             {v50 && (Number(v50.cnf || 0) > 0 || Number(v50.cf || 0) > 0 || Number(v50.cn || 0) > 0) && (
                               <div className="grid grid-cols-[45px_minmax(75px,auto)_minmax(60px,auto)_minmax(60px,auto)] items-center gap-x-3 text-[12px]">
-                                <span className="font-bold text-[#0071E3]">50kg:</span>
+                                <span className="font-bold text-[#1D1D1F]">50kg:</span>
                                 <span><span className="text-[#6E6E73] font-medium">CNF:</span> <span className="font-semibold text-[#1D1D1F]">{v50.cnf || 0}</span></span>
                                 <span><span className="text-[#6E6E73] font-medium">CF:</span> <span className="font-semibold text-[#1D1D1F]">{v50.cf || 0}</span></span>
                                 <span><span className="text-[#6E6E73] font-medium">CN:</span> <span className="font-semibold text-[#1D1D1F]">{v50.cn || 0}</span></span>
@@ -465,7 +482,7 @@ export function JobOrdersPage() {
                             )}
                             {!v11 && !v22 && !v50 && (
                               <div className="grid grid-cols-[45px_minmax(75px,auto)_minmax(60px,auto)_minmax(60px,auto)] items-center gap-x-3 text-[12px]">
-                                <span className="font-bold text-[#0071E3]">11kg:</span>
+                                <span className="font-bold text-[#1D1D1F]">11kg:</span>
                                 <span><span className="text-[#6E6E73] font-medium">CNF:</span> <span className="font-semibold text-[#1D1D1F]">{order.cnf || 0}</span></span>
                                 <span><span className="text-[#6E6E73] font-medium">CF:</span> <span className="font-semibold text-[#1D1D1F]">{order.cf || 0}</span></span>
                                 <span><span className="text-[#6E6E73] font-medium">CN:</span> <span className="font-semibold text-[#1D1D1F]">{order.cn || order.c || 0}</span></span>
@@ -480,7 +497,7 @@ export function JobOrdersPage() {
                                     key={idx}
                                     className="inline-flex items-center gap-1 rounded-md bg-[#F5F5F7] px-2 py-0.5 font-medium border border-[#E5E5EA] text-[#1D1D1F]"
                                   >
-                                    <span className="font-semibold text-[#0071E3]">{item.label}:</span>
+                                    <span className="font-semibold text-[#1D1D1F]">{item.label}:</span>
                                     <span className="font-bold">{item.qty}</span>
                                   </span>
                                 ))}
@@ -489,7 +506,27 @@ export function JobOrdersPage() {
                           </div>
                         </td>
                       <td className="px-6 py-4">
-                        <StatusBadge status={mapJobStatusToBadgeKey(order.status)} />
+                        <CustomSelect
+                          value={order.status}
+                          onChange={(val) => handleQuickStatusChange(order.id, val as JobOrderStatus)}
+                          options={[
+                            { value: "Pending", label: "Pending" },
+                            { value: "Ongoing", label: "Ongoing" },
+                            { value: "Finished", label: "Finished" },
+                            { value: "Delivered", label: "Delivered" },
+                            { value: "Cancelled", label: "Cancelled" },
+                            ...(order.status === "Active" ? [{ value: "Active", label: "Active" }] : []),
+                            ...(order.status === "Completed" ? [{ value: "Completed", label: "Completed" }] : []),
+                          ]}
+                          buttonClassName={cn(
+                            "h-7 rounded-full px-3 py-0.5 text-xs font-semibold ring-1 ring-inset border-0 outline-none transition-all shadow-none",
+                            order.status === "Pending" && "bg-[#F5F5F7] text-[#6E6E73] ring-[#E5E5EA] hover:bg-[#E5E5EA]",
+                            (order.status === "Ongoing" || order.status === "Active") && "bg-[#1D1D1F] text-white ring-[#1D1D1F] hover:bg-black",
+                            (order.status === "Finished" || order.status === "Completed") && "bg-[#F5F5F7] text-[#1D1D1F] ring-[#E5E5EA] hover:bg-[#E5E5EA]",
+                            order.status === "Delivered" && "bg-[#1D1D1F] text-white ring-[#1D1D1F] hover:bg-black",
+                            order.status === "Cancelled" && "bg-[#F5F5F7] text-[#8E8E93] ring-[#D2D2D7] hover:bg-[#E5E5EA]",
+                          )}
+                        />
                       </td>
                       <td className="px-6 py-4 text-[#6E6E73]">
                         {order.createdAt.slice(0, 10)}
@@ -500,7 +537,7 @@ export function JobOrdersPage() {
                             onClick={() => openEditModal(order)}
                             className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#D2D2D7] bg-white px-2.5 py-1.5 text-[12px] font-medium text-[#1D1D1F] transition hover:bg-[#F5F5F7] cursor-pointer"
                           >
-                            <Edit2 className="h-3.5 w-3.5 text-[#0071E3]" />
+                            <Edit2 className="h-3.5 w-3.5 text-[#1D1D1F]" />
                             Edit
                           </button>
                           <button
@@ -579,7 +616,7 @@ export function JobOrdersPage() {
           <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-[16px] bg-white p-5 sm:p-6 shadow-2xl border border-[#D2D2D7] my-8">
             <div className="flex items-center justify-between border-b border-[#D2D2D7] pb-4">
               <div className="flex items-center gap-2">
-                <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#0071E3]/10 text-[#0071E3]">
+                <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#F5F5F7] border border-[#E5E5EA] text-[#1D1D1F]">
                   <Layers className="h-4 w-4" />
                 </span>
                 <h3 className="text-[17px] font-semibold text-[#1D1D1F]">
@@ -630,7 +667,7 @@ export function JobOrdersPage() {
                   placeholder="e.g. Akxel"
                   value={brandInput}
                   onChange={(e) => setBrandInput(e.target.value)}
-                  className="mt-1.5 w-full rounded-[10px] border border-[#D2D2D7] px-3 py-2 text-[13px] font-medium text-[#1D1D1F] outline-none focus:border-[#0071E3] focus:ring-2 focus:ring-[#0071E3]/20"
+                  className="mt-1.5 w-full rounded-[10px] border border-[#D2D2D7] px-3 py-2 text-[13px] font-medium text-[#1D1D1F] outline-none focus:border-[#1D1D1F] focus:ring-2 focus:ring-[#1D1D1F]/10"
                 />
               </div>
 
@@ -642,14 +679,14 @@ export function JobOrdersPage() {
 
                 {/* 11 kg Variant Section */}
                 <div className="rounded-[10px] border border-[#D2D2D7] bg-white p-3 space-y-2">
-                  <span className="text-[12px] font-extrabold text-[#0071E3]">11 kg Tank Variant</span>
+                  <span className="text-[12px] font-extrabold text-[#1D1D1F]">11 kg Tank Variant</span>
                   <div className="grid grid-cols-3 gap-2">
                     <div>
                       <label className="block text-[11px] font-semibold text-[#6E6E73]">CNF</label>
                       <input
                         type="text" inputMode="numeric" pattern="[0-9]*" placeholder="0"
                         value={v11Cnf} onChange={(e) => setV11Cnf(e.target.value.replace(/\D/g, ""))}
-                        className="mt-1 w-full rounded-[8px] border border-[#D2D2D7] px-2.5 py-1.5 text-[12px] font-bold text-[#1D1D1F] outline-none focus:border-[#0071E3]"
+                        className="mt-1 w-full rounded-[8px] border border-[#D2D2D7] px-2.5 py-1.5 text-[12px] font-bold text-[#1D1D1F] outline-none focus:border-[#1D1D1F]"
                       />
                     </div>
                     <div>
@@ -657,7 +694,7 @@ export function JobOrdersPage() {
                       <input
                         type="text" inputMode="numeric" pattern="[0-9]*" placeholder="0"
                         value={v11Cf} onChange={(e) => setV11Cf(e.target.value.replace(/\D/g, ""))}
-                        className="mt-1 w-full rounded-[8px] border border-[#D2D2D7] px-2.5 py-1.5 text-[12px] font-bold text-[#1D1D1F] outline-none focus:border-[#0071E3]"
+                        className="mt-1 w-full rounded-[8px] border border-[#D2D2D7] px-2.5 py-1.5 text-[12px] font-bold text-[#1D1D1F] outline-none focus:border-[#1D1D1F]"
                       />
                     </div>
                     <div>
@@ -665,7 +702,7 @@ export function JobOrdersPage() {
                       <input
                         type="text" inputMode="numeric" pattern="[0-9]*" placeholder="0"
                         value={v11Cn} onChange={(e) => setV11Cn(e.target.value.replace(/\D/g, ""))}
-                        className="mt-1 w-full rounded-[8px] border border-[#D2D2D7] px-2.5 py-1.5 text-[12px] font-bold text-[#1D1D1F] outline-none focus:border-[#0071E3]"
+                        className="mt-1 w-full rounded-[8px] border border-[#D2D2D7] px-2.5 py-1.5 text-[12px] font-bold text-[#1D1D1F] outline-none focus:border-[#1D1D1F]"
                       />
                     </div>
                   </div>
@@ -673,14 +710,14 @@ export function JobOrdersPage() {
 
                 {/* 22 kg Variant Section */}
                 <div className="rounded-[10px] border border-[#D2D2D7] bg-white p-3 space-y-2">
-                  <span className="text-[12px] font-extrabold text-[#0071E3]">22 kg Tank Variant</span>
+                  <span className="text-[12px] font-extrabold text-[#1D1D1F]">22 kg Tank Variant</span>
                   <div className="grid grid-cols-3 gap-2">
                     <div>
                       <label className="block text-[11px] font-semibold text-[#6E6E73]">CNF</label>
                       <input
                         type="text" inputMode="numeric" pattern="[0-9]*" placeholder="0"
                         value={v22Cnf} onChange={(e) => setV22Cnf(e.target.value.replace(/\D/g, ""))}
-                        className="mt-1 w-full rounded-[8px] border border-[#D2D2D7] px-2.5 py-1.5 text-[12px] font-bold text-[#1D1D1F] outline-none focus:border-[#0071E3]"
+                        className="mt-1 w-full rounded-[8px] border border-[#D2D2D7] px-2.5 py-1.5 text-[12px] font-bold text-[#1D1D1F] outline-none focus:border-[#1D1D1F]"
                       />
                     </div>
                     <div>
@@ -688,7 +725,7 @@ export function JobOrdersPage() {
                       <input
                         type="text" inputMode="numeric" pattern="[0-9]*" placeholder="0"
                         value={v22Cf} onChange={(e) => setV22Cf(e.target.value.replace(/\D/g, ""))}
-                        className="mt-1 w-full rounded-[8px] border border-[#D2D2D7] px-2.5 py-1.5 text-[12px] font-bold text-[#1D1D1F] outline-none focus:border-[#0071E3]"
+                        className="mt-1 w-full rounded-[8px] border border-[#D2D2D7] px-2.5 py-1.5 text-[12px] font-bold text-[#1D1D1F] outline-none focus:border-[#1D1D1F]"
                       />
                     </div>
                     <div>
@@ -696,7 +733,7 @@ export function JobOrdersPage() {
                       <input
                         type="text" inputMode="numeric" pattern="[0-9]*" placeholder="0"
                         value={v22Cn} onChange={(e) => setV22Cn(e.target.value.replace(/\D/g, ""))}
-                        className="mt-1 w-full rounded-[8px] border border-[#D2D2D7] px-2.5 py-1.5 text-[12px] font-bold text-[#1D1D1F] outline-none focus:border-[#0071E3]"
+                        className="mt-1 w-full rounded-[8px] border border-[#D2D2D7] px-2.5 py-1.5 text-[12px] font-bold text-[#1D1D1F] outline-none focus:border-[#1D1D1F]"
                       />
                     </div>
                   </div>
@@ -704,14 +741,14 @@ export function JobOrdersPage() {
 
                 {/* 50 kg Variant Section */}
                 <div className="rounded-[10px] border border-[#D2D2D7] bg-white p-3 space-y-2">
-                  <span className="text-[12px] font-extrabold text-[#0071E3]">50 kg Tank Variant</span>
+                  <span className="text-[12px] font-extrabold text-[#1D1D1F]">50 kg Tank Variant</span>
                   <div className="grid grid-cols-3 gap-2">
                     <div>
                       <label className="block text-[11px] font-semibold text-[#6E6E73]">CNF</label>
                       <input
                         type="text" inputMode="numeric" pattern="[0-9]*" placeholder="0"
                         value={v50Cnf} onChange={(e) => setV50Cnf(e.target.value.replace(/\D/g, ""))}
-                        className="mt-1 w-full rounded-[8px] border border-[#D2D2D7] px-2.5 py-1.5 text-[12px] font-bold text-[#1D1D1F] outline-none focus:border-[#0071E3]"
+                        className="mt-1 w-full rounded-[8px] border border-[#D2D2D7] px-2.5 py-1.5 text-[12px] font-bold text-[#1D1D1F] outline-none focus:border-[#1D1D1F]"
                       />
                     </div>
                     <div>
@@ -719,7 +756,7 @@ export function JobOrdersPage() {
                       <input
                         type="text" inputMode="numeric" pattern="[0-9]*" placeholder="0"
                         value={v50Cf} onChange={(e) => setV50Cf(e.target.value.replace(/\D/g, ""))}
-                        className="mt-1 w-full rounded-[8px] border border-[#D2D2D7] px-2.5 py-1.5 text-[12px] font-bold text-[#1D1D1F] outline-none focus:border-[#0071E3]"
+                        className="mt-1 w-full rounded-[8px] border border-[#D2D2D7] px-2.5 py-1.5 text-[12px] font-bold text-[#1D1D1F] outline-none focus:border-[#1D1D1F]"
                       />
                     </div>
                     <div>
@@ -727,7 +764,7 @@ export function JobOrdersPage() {
                       <input
                         type="text" inputMode="numeric" pattern="[0-9]*" placeholder="0"
                         value={v50Cn} onChange={(e) => setV50Cn(e.target.value.replace(/\D/g, ""))}
-                        className="mt-1 w-full rounded-[8px] border border-[#D2D2D7] px-2.5 py-1.5 text-[12px] font-bold text-[#1D1D1F] outline-none focus:border-[#0071E3]"
+                        className="mt-1 w-full rounded-[8px] border border-[#D2D2D7] px-2.5 py-1.5 text-[12px] font-bold text-[#1D1D1F] outline-none focus:border-[#1D1D1F]"
                       />
                     </div>
                   </div>
@@ -745,7 +782,7 @@ export function JobOrdersPage() {
                   <button
                     type="button"
                     onClick={addOtherItemRow}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0071E3] hover:underline cursor-pointer"
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1D1D1F] hover:underline cursor-pointer"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     Add Custom Service
@@ -760,7 +797,7 @@ export function JobOrdersPage() {
                         placeholder="e.g. Repaint&Shotblast w Requa"
                         value={row.label}
                         onChange={(e) => updateOtherItemRow(idx, "label", e.target.value)}
-                        className="h-[36px] flex-1 rounded-[8px] border border-[#D2D2D7] bg-white px-2.5 text-[12px] font-medium text-[#1D1D1F] outline-none focus:border-[#0071E3]"
+                        className="h-[36px] flex-1 rounded-[8px] border border-[#D2D2D7] bg-white px-2.5 text-[12px] font-medium text-[#1D1D1F] outline-none focus:border-[#1D1D1F]"
                       />
                       <input
                         type="text"
@@ -771,7 +808,7 @@ export function JobOrdersPage() {
                         onChange={(e) =>
                           updateOtherItemRow(idx, "qty", e.target.value.replace(/\D/g, ""))
                         }
-                        className="h-[36px] w-24 rounded-[8px] border border-[#D2D2D7] bg-white px-2.5 text-[12px] font-bold text-[#1D1D1F] outline-none focus:border-[#0071E3]"
+                        className="h-[36px] w-24 rounded-[8px] border border-[#D2D2D7] bg-white px-2.5 text-[12px] font-bold text-[#1D1D1F] outline-none focus:border-[#1D1D1F]"
                       />
                       {otherItemsInput.length > 1 && (
                         <button
@@ -799,7 +836,7 @@ export function JobOrdersPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="rounded-[10px] bg-[#0071E3] px-4 py-2 text-[13px] font-semibold text-white shadow-sm hover:bg-[#005bb5] disabled:opacity-50 cursor-pointer"
+                  className="rounded-[10px] bg-[#1D1D1F] px-4 py-2 text-[13px] font-semibold text-white shadow-xs hover:bg-black disabled:opacity-50 cursor-pointer"
                 >
                   {submitting ? "Saving..." : "Create Job Order"}
                 </button>
@@ -841,7 +878,7 @@ export function JobOrdersPage() {
                   placeholder="e.g. Akxel"
                   value={brandInput}
                   onChange={(e) => setBrandInput(e.target.value)}
-                  className="mt-1.5 w-full rounded-[10px] border border-[#D2D2D7] px-3 py-2 text-[13px] text-[#1D1D1F] outline-none focus:border-[#0071E3] focus:ring-2 focus:ring-[#0071E3]/20"
+                  className="mt-1.5 w-full rounded-[10px] border border-[#D2D2D7] px-3 py-2 text-[13px] text-[#1D1D1F] outline-none focus:border-[#1D1D1F] focus:ring-2 focus:ring-[#1D1D1F]/10"
                 />
               </div>
 
@@ -853,14 +890,14 @@ export function JobOrdersPage() {
 
                 {/* 11 kg Variant Section */}
                 <div className="rounded-[10px] border border-[#D2D2D7] bg-white p-3 space-y-2">
-                  <span className="text-[12px] font-extrabold text-[#0071E3]">11 kg Tank Variant</span>
+                  <span className="text-[12px] font-extrabold text-[#1D1D1F]">11 kg Tank Variant</span>
                   <div className="grid grid-cols-3 gap-2">
                     <div>
                       <label className="block text-[11px] font-semibold text-[#6E6E73]">CNF</label>
                       <input
                         type="text" inputMode="numeric" pattern="[0-9]*" placeholder="0"
                         value={v11Cnf} onChange={(e) => setV11Cnf(e.target.value.replace(/\D/g, ""))}
-                        className="mt-1 w-full rounded-[8px] border border-[#D2D2D7] px-2.5 py-1.5 text-[12px] font-bold text-[#1D1D1F] outline-none focus:border-[#0071E3]"
+                        className="mt-1 w-full rounded-[8px] border border-[#D2D2D7] px-2.5 py-1.5 text-[12px] font-bold text-[#1D1D1F] outline-none focus:border-[#1D1D1F]"
                       />
                     </div>
                     <div>
@@ -868,7 +905,7 @@ export function JobOrdersPage() {
                       <input
                         type="text" inputMode="numeric" pattern="[0-9]*" placeholder="0"
                         value={v11Cf} onChange={(e) => setV11Cf(e.target.value.replace(/\D/g, ""))}
-                        className="mt-1 w-full rounded-[8px] border border-[#D2D2D7] px-2.5 py-1.5 text-[12px] font-bold text-[#1D1D1F] outline-none focus:border-[#0071E3]"
+                        className="mt-1 w-full rounded-[8px] border border-[#D2D2D7] px-2.5 py-1.5 text-[12px] font-bold text-[#1D1D1F] outline-none focus:border-[#1D1D1F]"
                       />
                     </div>
                     <div>
@@ -876,7 +913,7 @@ export function JobOrdersPage() {
                       <input
                         type="text" inputMode="numeric" pattern="[0-9]*" placeholder="0"
                         value={v11Cn} onChange={(e) => setV11Cn(e.target.value.replace(/\D/g, ""))}
-                        className="mt-1 w-full rounded-[8px] border border-[#D2D2D7] px-2.5 py-1.5 text-[12px] font-bold text-[#1D1D1F] outline-none focus:border-[#0071E3]"
+                        className="mt-1 w-full rounded-[8px] border border-[#D2D2D7] px-2.5 py-1.5 text-[12px] font-bold text-[#1D1D1F] outline-none focus:border-[#1D1D1F]"
                       />
                     </div>
                   </div>
@@ -884,14 +921,14 @@ export function JobOrdersPage() {
 
                 {/* 22 kg Variant Section */}
                 <div className="rounded-[10px] border border-[#D2D2D7] bg-white p-3 space-y-2">
-                  <span className="text-[12px] font-extrabold text-[#0071E3]">22 kg Tank Variant</span>
+                  <span className="text-[12px] font-extrabold text-[#1D1D1F]">22 kg Tank Variant</span>
                   <div className="grid grid-cols-3 gap-2">
                     <div>
                       <label className="block text-[11px] font-semibold text-[#6E6E73]">CNF</label>
                       <input
                         type="text" inputMode="numeric" pattern="[0-9]*" placeholder="0"
                         value={v22Cnf} onChange={(e) => setV22Cnf(e.target.value.replace(/\D/g, ""))}
-                        className="mt-1 w-full rounded-[8px] border border-[#D2D2D7] px-2.5 py-1.5 text-[12px] font-bold text-[#1D1D1F] outline-none focus:border-[#0071E3]"
+                        className="mt-1 w-full rounded-[8px] border border-[#D2D2D7] px-2.5 py-1.5 text-[12px] font-bold text-[#1D1D1F] outline-none focus:border-[#1D1D1F]"
                       />
                     </div>
                     <div>
@@ -899,7 +936,7 @@ export function JobOrdersPage() {
                       <input
                         type="text" inputMode="numeric" pattern="[0-9]*" placeholder="0"
                         value={v22Cf} onChange={(e) => setV22Cf(e.target.value.replace(/\D/g, ""))}
-                        className="mt-1 w-full rounded-[8px] border border-[#D2D2D7] px-2.5 py-1.5 text-[12px] font-bold text-[#1D1D1F] outline-none focus:border-[#0071E3]"
+                        className="mt-1 w-full rounded-[8px] border border-[#D2D2D7] px-2.5 py-1.5 text-[12px] font-bold text-[#1D1D1F] outline-none focus:border-[#1D1D1F]"
                       />
                     </div>
                     <div>
@@ -907,7 +944,7 @@ export function JobOrdersPage() {
                       <input
                         type="text" inputMode="numeric" pattern="[0-9]*" placeholder="0"
                         value={v22Cn} onChange={(e) => setV22Cn(e.target.value.replace(/\D/g, ""))}
-                        className="mt-1 w-full rounded-[8px] border border-[#D2D2D7] px-2.5 py-1.5 text-[12px] font-bold text-[#1D1D1F] outline-none focus:border-[#0071E3]"
+                        className="mt-1 w-full rounded-[8px] border border-[#D2D2D7] px-2.5 py-1.5 text-[12px] font-bold text-[#1D1D1F] outline-none focus:border-[#1D1D1F]"
                       />
                     </div>
                   </div>
@@ -915,14 +952,14 @@ export function JobOrdersPage() {
 
                 {/* 50 kg Variant Section */}
                 <div className="rounded-[10px] border border-[#D2D2D7] bg-white p-3 space-y-2">
-                  <span className="text-[12px] font-extrabold text-[#0071E3]">50 kg Tank Variant</span>
+                  <span className="text-[12px] font-extrabold text-[#1D1D1F]">50 kg Tank Variant</span>
                   <div className="grid grid-cols-3 gap-2">
                     <div>
                       <label className="block text-[11px] font-semibold text-[#6E6E73]">CNF</label>
                       <input
                         type="text" inputMode="numeric" pattern="[0-9]*" placeholder="0"
                         value={v50Cnf} onChange={(e) => setV50Cnf(e.target.value.replace(/\D/g, ""))}
-                        className="mt-1 w-full rounded-[8px] border border-[#D2D2D7] px-2.5 py-1.5 text-[12px] font-bold text-[#1D1D1F] outline-none focus:border-[#0071E3]"
+                        className="mt-1 w-full rounded-[8px] border border-[#D2D2D7] px-2.5 py-1.5 text-[12px] font-bold text-[#1D1D1F] outline-none focus:border-[#1D1D1F]"
                       />
                     </div>
                     <div>
@@ -930,7 +967,7 @@ export function JobOrdersPage() {
                       <input
                         type="text" inputMode="numeric" pattern="[0-9]*" placeholder="0"
                         value={v50Cf} onChange={(e) => setV50Cf(e.target.value.replace(/\D/g, ""))}
-                        className="mt-1 w-full rounded-[8px] border border-[#D2D2D7] px-2.5 py-1.5 text-[12px] font-bold text-[#1D1D1F] outline-none focus:border-[#0071E3]"
+                        className="mt-1 w-full rounded-[8px] border border-[#D2D2D7] px-2.5 py-1.5 text-[12px] font-bold text-[#1D1D1F] outline-none focus:border-[#1D1D1F]"
                       />
                     </div>
                     <div>
@@ -938,7 +975,7 @@ export function JobOrdersPage() {
                       <input
                         type="text" inputMode="numeric" pattern="[0-9]*" placeholder="0"
                         value={v50Cn} onChange={(e) => setV50Cn(e.target.value.replace(/\D/g, ""))}
-                        className="mt-1 w-full rounded-[8px] border border-[#D2D2D7] px-2.5 py-1.5 text-[12px] font-bold text-[#1D1D1F] outline-none focus:border-[#0071E3]"
+                        className="mt-1 w-full rounded-[8px] border border-[#D2D2D7] px-2.5 py-1.5 text-[12px] font-bold text-[#1D1D1F] outline-none focus:border-[#1D1D1F]"
                       />
                     </div>
                   </div>
@@ -956,7 +993,7 @@ export function JobOrdersPage() {
                   <button
                     type="button"
                     onClick={addOtherItemRow}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0071E3] hover:underline cursor-pointer"
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1D1D1F] hover:underline cursor-pointer"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     Add Custom Service
@@ -971,7 +1008,7 @@ export function JobOrdersPage() {
                         placeholder="e.g. Repaint&Shotblast w Requa"
                         value={row.label}
                         onChange={(e) => updateOtherItemRow(idx, "label", e.target.value)}
-                        className="h-[36px] flex-1 rounded-[8px] border border-[#D2D2D7] bg-white px-2.5 text-[12px] font-medium text-[#1D1D1F] outline-none focus:border-[#0071E3]"
+                        className="h-[36px] flex-1 rounded-[8px] border border-[#D2D2D7] bg-white px-2.5 text-[12px] font-medium text-[#1D1D1F] outline-none focus:border-[#1D1D1F]"
                       />
                       <input
                         type="text"
@@ -982,7 +1019,7 @@ export function JobOrdersPage() {
                         onChange={(e) =>
                           updateOtherItemRow(idx, "qty", e.target.value.replace(/\D/g, ""))
                         }
-                        className="h-[36px] w-24 rounded-[8px] border border-[#D2D2D7] bg-white px-2.5 text-[12px] font-bold text-[#1D1D1F] outline-none focus:border-[#0071E3]"
+                        className="h-[36px] w-24 rounded-[8px] border border-[#D2D2D7] bg-white px-2.5 text-[12px] font-bold text-[#1D1D1F] outline-none focus:border-[#1D1D1F]"
                       />
                       {otherItemsInput.length > 1 && (
                         <button
@@ -1003,17 +1040,11 @@ export function JobOrdersPage() {
                 <label className="block text-[12px] font-semibold uppercase tracking-[0.05em] text-[#6E6E73]">
                   Status
                 </label>
-                <select
+                <CustomSelect
                   value={statusInput}
-                  onChange={(e) => setStatusInput(e.target.value as JobOrderStatus)}
-                  className="mt-1.5 w-full rounded-[10px] border border-[#D2D2D7] px-3 py-2 text-[13px] text-[#1D1D1F] outline-none focus:border-[#0071E3] focus:ring-2 focus:ring-[#0071E3]/20"
-                >
-                  {STATUS_OPTIONS.map((st) => (
-                    <option key={st} value={st}>
-                      {st}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(val) => setStatusInput(val as JobOrderStatus)}
+                  options={STATUS_OPTIONS.map((st) => ({ value: st, label: st }))}
+                />
               </div>
 
               <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#D2D2D7]">
@@ -1027,7 +1058,7 @@ export function JobOrdersPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="rounded-[10px] bg-[#0071E3] px-4 py-2 text-[13px] font-semibold text-white shadow-sm hover:bg-[#005bb5] disabled:opacity-50 cursor-pointer"
+                  className="rounded-[10px] bg-[#1D1D1F] px-4 py-2 text-[13px] font-semibold text-white shadow-xs hover:bg-black disabled:opacity-50 cursor-pointer"
                 >
                   {submitting ? "Updating..." : "Save Changes"}
                 </button>

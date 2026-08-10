@@ -11,6 +11,7 @@ import { createJobOrder, getAllJobOrders } from "@/services/firestore/jobOrderSe
 import { getJobOrderProductionStepTotals } from "@/services/firestore/productionService";
 import { todayIsoDate } from "@/utils/date";
 import { cn } from "@/lib/utils";
+import { CustomSelect } from "@/components/ui/custom-select";
 
 function Stat({ label, value }: { label: string; value: number }) {
   return (
@@ -256,7 +257,7 @@ export function Dashboard() {
                 <h2 className="text-[24px] font-black tracking-tight text-[#1D1D1F] flex items-center gap-2.5">
                   <span>JO # {selectedJobOrder ? selectedJobOrder.id.replace(/^JO-/, "") : "___"}</span>
                   {selectedJobOrder && (
-                    <span className="rounded-full bg-[#0071E3]/10 border border-[#0071E3]/20 px-3 py-0.5 text-[12px] font-bold text-[#0071E3]">
+                    <span className="rounded-full bg-[#F5F5F7] border border-[#E5E5EA] px-3 py-0.5 text-[12px] font-semibold text-[#1D1D1F]">
                       {selectedJobOrder.cylinderSize || "11 kg"}
                     </span>
                   )}
@@ -271,7 +272,7 @@ export function Dashboard() {
                     type="button"
                     onClick={handlePrevDate}
                     title="Previous Day"
-                    className="grid h-8 w-8 place-items-center rounded-[8px] hover:bg-white hover:text-[#0071E3] transition-colors cursor-pointer"
+                    className="grid h-8 w-8 place-items-center rounded-[8px] hover:bg-white hover:text-[#1D1D1F] transition-colors cursor-pointer"
                   >
                     <ChevronLeft className="h-4 w-4" />
                   </button>
@@ -287,24 +288,19 @@ export function Dashboard() {
                     type="button"
                     onClick={handleNextDate}
                     title="Next Day"
-                    className="grid h-8 w-8 place-items-center rounded-[8px] hover:bg-white hover:text-[#0071E3] transition-colors cursor-pointer"
+                    className="grid h-8 w-8 place-items-center rounded-[8px] hover:bg-white hover:text-[#1D1D1F] transition-colors cursor-pointer"
                   >
                     <ChevronRight className="h-4 w-4" />
                   </button>
                 </div>
 
                 {/* Shift Time Dropdown */}
-                <select
+                <CustomSelect
                   value={filterSlot}
-                  onChange={(e) => setFilterSlot(e.target.value)}
-                  className="h-10 rounded-[12px] border border-[#D2D2D7] bg-[#F5F5F7] px-3 text-[13px] font-semibold text-[#1D1D1F] outline-none focus:border-[#0071E3] focus:bg-white focus:ring-2 focus:ring-[#0071E3]/20 cursor-pointer"
-                >
-                  {SHIFT_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(val) => setFilterSlot(val)}
+                  options={SHIFT_OPTIONS}
+                  className="w-48"
+                />
               </div>
             </header>
 
@@ -320,8 +316,8 @@ export function Dashboard() {
               ) : (
                 <div className="grid min-h-[280px] place-items-center px-6 py-10 text-center">
                   <div className="max-w-sm">
-                    <span className="mx-auto grid h-14 w-14 place-items-center rounded-[16px] bg-[rgba(0,113,227,0.08)]">
-                      <ClipboardList className="h-6 w-6 text-[#0071E3]" strokeWidth={1.5} />
+                    <span className="mx-auto grid h-14 w-14 place-items-center rounded-[16px] bg-[#F5F5F7] border border-[#E5E5EA]">
+                      <ClipboardList className="h-6 w-6 text-[#1D1D1F]" strokeWidth={1.5} />
                     </span>
                     <p className="mt-5 text-[15px] font-semibold tracking-[-0.01em] text-[#1D1D1F]">
                       No Job Order Selected
@@ -351,7 +347,7 @@ export function Dashboard() {
           <button
             type="button"
             onClick={openLogEntryModal}
-            className="btn-primary h-11 w-full text-[14px] font-bold flex items-center justify-center gap-2 cursor-pointer shadow-[0_4px_14px_rgba(0,113,227,0.28)] hover:shadow-[0_6px_20px_rgba(0,113,227,0.38)] transition-all rounded-[14px]"
+            className="h-11 w-full text-[14px] font-semibold flex items-center justify-center gap-2 cursor-pointer transition-all rounded-[14px] bg-[#1D1D1F] hover:bg-black text-white shadow-xs"
           >
             <Plus className="h-4.5 w-4.5" strokeWidth={2} />
             <span>Log Productivity</span>
@@ -366,24 +362,16 @@ export function Dashboard() {
                 </span>
               </div>
 
-              <select
-                id="job-order"
+              <CustomSelect
                 value={selectedJobOrderId ?? ""}
-                onChange={(e) => handleOrderChange(e.target.value)}
-                className="h-10 w-full rounded-[10px] border border-[#D2D2D7] bg-white px-3 text-[13px] font-bold text-[#1D1D1F] outline-none focus:border-[#0071E3] cursor-pointer"
-              >
-                {loading ? (
-                  <option value="">Loading Job Orders...</option>
-                ) : jobOrders.length === 0 ? (
-                  <option value="">No Job Orders found</option>
-                ) : (
-                  jobOrders.map((order) => (
-                    <option key={order.id} value={order.id}>
-                      {order.id}{order.brand && order.brand !== "Standard" && order.brand !== "Standard Brand" ? ` — ${order.brand}` : ""}
-                    </option>
-                  ))
-                )}
-              </select>
+                onChange={(val) => handleOrderChange(val)}
+                options={jobOrders.map((order) => ({
+                  value: order.id,
+                  label: `${order.id}${order.brand && order.brand !== "Standard" && order.brand !== "Standard Brand" ? ` — ${order.brand}` : ""}`,
+                }))}
+                placeholder={loading ? "Loading Job Orders..." : "No Job Orders found"}
+                disabled={loading || jobOrders.length === 0}
+              />
             </div>
           </div>
 
@@ -394,7 +382,7 @@ export function Dashboard() {
                 <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#6E6E73]">
                   Work Orders
                 </span>
-                <span className="rounded-full bg-[rgba(0,113,227,0.10)] px-2.5 py-0.5 text-[11px] font-extrabold text-[#0071E3]">
+                <span className="rounded-full bg-[#F5F5F7] border border-[#E5E5EA] px-2.5 py-0.5 text-[11px] font-semibold text-[#1D1D1F]">
                   Total Cyl: {targetTotal}
                 </span>
               </div>
@@ -411,7 +399,7 @@ export function Dashboard() {
                     if (!hasVariants) {
                       return (
                         <div className="rounded-lg bg-[#F5F5F7] p-2 border border-[#E5E5EA]">
-                          <span className="font-bold text-[#0071E3] block text-[11px] mb-0.5">11 kg Variant</span>
+                          <span className="font-semibold text-[#1D1D1F] block text-[11px] mb-0.5">11 kg Variant</span>
                           <span className="text-[12px] font-semibold text-[#1D1D1F]">
                             CNF: {selectedJobOrder.cnf || 0} · CF: {selectedJobOrder.cf || 0} · CN: {selectedJobOrder.cn || selectedJobOrder.c || 0}
                           </span>
@@ -423,7 +411,7 @@ export function Dashboard() {
                       <div className="space-y-1.5">
                         {v11 && (Number(v11.cnf || 0) > 0 || Number(v11.cf || 0) > 0 || Number(v11.cn || 0) > 0) && (
                           <div className="rounded-lg bg-[#F5F5F7] p-2 border border-[#E5E5EA]">
-                            <span className="font-bold text-[#0071E3] block text-[11px] mb-0.5">11 kg Variant</span>
+                            <span className="font-semibold text-[#1D1D1F] block text-[11px] mb-0.5">11 kg Variant</span>
                             <span className="text-[12px] font-semibold text-[#1D1D1F]">
                               CNF: {v11.cnf || 0} · CF: {v11.cf || 0} · CN: {v11.cn || 0}
                             </span>
@@ -431,7 +419,7 @@ export function Dashboard() {
                         )}
                         {v22 && (Number(v22.cnf || 0) > 0 || Number(v22.cf || 0) > 0 || Number(v22.cn || 0) > 0) && (
                           <div className="rounded-lg bg-[#F5F5F7] p-2 border border-[#E5E5EA]">
-                            <span className="font-bold text-[#0071E3] block text-[11px] mb-0.5">22 kg Variant</span>
+                            <span className="font-semibold text-[#1D1D1F] block text-[11px] mb-0.5">22 kg Variant</span>
                             <span className="text-[12px] font-semibold text-[#1D1D1F]">
                               CNF: {v22.cnf || 0} · CF: {v22.cf || 0} · CN: {v22.cn || 0}
                             </span>
@@ -439,7 +427,7 @@ export function Dashboard() {
                         )}
                         {v50 && (Number(v50.cnf || 0) > 0 || Number(v50.cf || 0) > 0 || Number(v50.cn || 0) > 0) && (
                           <div className="rounded-lg bg-[#F5F5F7] p-2 border border-[#E5E5EA]">
-                            <span className="font-bold text-[#0071E3] block text-[11px] mb-0.5">50 kg Variant</span>
+                            <span className="font-semibold text-[#1D1D1F] block text-[11px] mb-0.5">50 kg Variant</span>
                             <span className="text-[12px] font-semibold text-[#1D1D1F]">
                               CNF: {v50.cnf || 0} · CF: {v50.cf || 0} · CN: {v50.cn || 0}
                             </span>
@@ -468,14 +456,14 @@ export function Dashboard() {
                 <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#6E6E73]">
                   Completion Rate
                 </span>
-                <span className="text-[18px] font-bold tabular tracking-tight text-[#0071E3]">
+                <span className="text-[18px] font-bold tabular tracking-tight text-[#1D1D1F]">
                   {completionPercent}%
                 </span>
               </div>
 
               <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#E5E5EA]">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#0071E3] to-[#34C759] transition-all duration-500"
+                  className="h-full rounded-full bg-[#1D1D1F] transition-all duration-500"
                   style={{ width: `${completionPercent}%` }}
                 />
               </div>
@@ -556,13 +544,13 @@ export function Dashboard() {
                       className={cn(
                         "flex items-center justify-between p-3.5 rounded-[12px] border transition-all cursor-pointer",
                         isSelected
-                          ? "border-[#0071E3] bg-[#0071E3]/5 ring-2 ring-[#0071E3]/20"
-                          : "border-[#D2D2D7] bg-white hover:border-[#0071E3]/50 hover:bg-[#F5F5F7]",
+                          ? "border-[#1D1D1F] bg-[#F5F5F7] ring-2 ring-[#1D1D1F]/10"
+                          : "border-[#D2D2D7] bg-white hover:border-[#1D1D1F]/50 hover:bg-[#F5F5F7]",
                       )}
                     >
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
-                          <span className="font-bold text-[14px] text-[#0071E3]">{jo.id}</span>
+                          <span className="font-bold text-[14px] text-[#1D1D1F]">{jo.id}</span>
                           {jo.brand && jo.brand !== "Standard" && jo.brand !== "Standard Brand" && (
                             <span className="font-semibold text-[13px] text-[#1D1D1F]">
                               — {jo.brand}
@@ -581,7 +569,7 @@ export function Dashboard() {
 
                       <div className="shrink-0 pl-3">
                         {isSelected ? (
-                          <span className="grid h-6 w-6 place-items-center rounded-full bg-[#0071E3] text-white">
+                          <span className="grid h-6 w-6 place-items-center rounded-full bg-[#1D1D1F] text-white">
                             <CheckCircle2 className="h-4 w-4" />
                           </span>
                         ) : (
@@ -606,7 +594,7 @@ export function Dashboard() {
                 type="button"
                 onClick={handleConfirmLogEntry}
                 disabled={!modalSelectedJoId}
-                className="inline-flex items-center gap-2 rounded-[10px] bg-[#0071E3] px-5 py-2 text-[13px] font-semibold text-white shadow-sm hover:bg-[#005bb5] disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-[10px] bg-[#1D1D1F] px-5 py-2 text-[13px] font-semibold text-white shadow-xs hover:bg-black disabled:opacity-50 cursor-pointer"
               >
                 <span>Confirm & Start Monitoring</span>
                 <ArrowRight className="h-4 w-4" />

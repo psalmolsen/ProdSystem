@@ -49,7 +49,7 @@ export default function App() {
     return (
       <div className="grid h-screen w-screen place-items-center bg-[#F5F5F7]">
         <div className="flex flex-col items-center gap-3">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-[#0071E3] border-t-transparent"></div>
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-[#1D1D1F] border-t-transparent"></div>
           <p className="text-[14px] font-medium text-[#6E6E73]">Checking account status...</p>
         </div>
       </div>
@@ -118,7 +118,7 @@ export default function App() {
             <Menu className="h-5 w-5" />
           </button>
           <div className="flex items-center gap-2">
-            <span className="grid h-7 w-7 place-items-center rounded-md bg-[#0071E3]/10">
+            <span className="grid h-7 w-7 place-items-center rounded-md bg-[#F5F5F7] border border-[#E5E5EA]">
               <img src={logo} alt="CCB Logo" className="h-5 w-5 object-contain" />
             </span>
             <span className="text-[14px] font-bold text-[#1D1D1F] tracking-tight">CCB Management System</span>

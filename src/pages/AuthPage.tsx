@@ -11,8 +11,10 @@ import {
   Sparkles,
   CheckCircle2,
   Factory,
+  AlertCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { CustomSelect } from "@/components/ui/custom-select";
 
 export function AuthPage() {
   const [mode, setMode] = useState<"login" | "register">("login");
@@ -57,14 +59,14 @@ export function AuthPage() {
       {/* ── Left Hero / Branding Panel ────────────────────────────────────── */}
       <div className="relative flex flex-col justify-between overflow-hidden bg-[#1D1D1F] p-8 text-white lg:w-[48%] xl:w-[45%] xl:p-14">
         {/* Decorative background glow elements */}
-        <div className="pointer-events-none absolute -top-24 -left-24 h-96 w-96 rounded-full bg-[#0071E3]/20 blur-[120px]" />
-        <div className="pointer-events-none absolute -bottom-24 -right-24 h-96 w-96 rounded-full bg-[#34C759]/15 blur-[120px]" />
+        <div className="pointer-events-none absolute -top-24 -left-24 h-96 w-96 rounded-full bg-white/5 blur-[100px]" />
+        <div className="pointer-events-none absolute -bottom-24 -right-24 h-96 w-96 rounded-full bg-white/5 blur-[100px]" />
 
         {/* Top Header & Logo */}
         <div className="relative z-10">
           <div className="flex items-center gap-3">
-            <div className="grid h-11 w-11 place-items-center rounded-[14px] bg-[#0071E3] shadow-[0_4px_20px_rgba(0,113,227,0.4)]">
-              <Factory className="h-6 w-6 text-white" />
+            <div className="grid h-11 w-11 place-items-center rounded-[14px] bg-white text-[#1D1D1F] shadow-sm">
+              <Factory className="h-6 w-6 text-[#1D1D1F]" />
             </div>
             <div>
               <h1 className="text-[18px] font-bold tracking-tight text-white">
@@ -161,8 +163,8 @@ export function AuthPage() {
 
             {/* Status / Preview Banner */}
             {statusMsg && (
-              <div className="mb-6 rounded-[12px] bg-[#F5F5F7] p-3.5 text-[13px] font-medium text-[#0071E3] border border-[#0071E3]/20 flex items-start gap-2">
-                <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5 text-[#0071E3]" />
+              <div className="mb-6 rounded-[12px] bg-[#F5F5F7] p-3.5 text-[13px] font-medium text-[#1D1D1F] border border-[#E5E5EA] flex items-start gap-2">
+                <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5 text-[#1D1D1F]" />
                 <span>{statusMsg}</span>
               </div>
             )}
@@ -181,7 +183,7 @@ export function AuthPage() {
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="e.g. Juan Dela Cruz"
-                      className="h-[46px] w-full rounded-[12px] border border-[#D2D2D7] bg-[#F5F5F7] px-4 text-[14px] text-[#1D1D1F] outline-none transition focus:border-[#0071E3] focus:bg-white focus:ring-2 focus:ring-[#0071E3]/20"
+                      className="h-[46px] w-full rounded-[12px] border border-[#D2D2D7] bg-[#F5F5F7] px-4 text-[14px] text-[#1D1D1F] outline-none transition focus:border-[#1D1D1F] focus:bg-white focus:ring-2 focus:ring-[#1D1D1F]/10"
                     />
                   </div>
                 </div>
@@ -199,7 +201,7 @@ export function AuthPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="operator@ccb.com"
-                    className="h-[46px] w-full rounded-[12px] border border-[#D2D2D7] bg-[#F5F5F7] pl-10 pr-4 text-[14px] text-[#1D1D1F] outline-none transition focus:border-[#0071E3] focus:bg-white focus:ring-2 focus:ring-[#0071E3]/20"
+                    className="h-[46px] w-full rounded-[12px] border border-[#D2D2D7] bg-[#F5F5F7] pl-10 pr-4 text-[14px] text-[#1D1D1F] outline-none transition focus:border-[#1D1D1F] focus:bg-white focus:ring-2 focus:ring-[#1D1D1F]/10"
                   />
                 </div>
               </div>
@@ -216,7 +218,7 @@ export function AuthPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••••••"
-                    className="h-[46px] w-full rounded-[12px] border border-[#D2D2D7] bg-[#F5F5F7] pl-10 pr-10 text-[14px] text-[#1D1D1F] outline-none transition focus:border-[#0071E3] focus:bg-white focus:ring-2 focus:ring-[#0071E3]/20"
+                    className="h-[46px] w-full rounded-[12px] border border-[#D2D2D7] bg-[#F5F5F7] pl-10 pr-10 text-[14px] text-[#1D1D1F] outline-none transition focus:border-[#1D1D1F] focus:bg-white focus:ring-2 focus:ring-[#1D1D1F]/10"
                   />
                   <button
                     type="button"
@@ -233,15 +235,15 @@ export function AuthPage() {
                 <label className="mb-1.5 block text-[12px] font-semibold text-[#1D1D1F]">
                   Plant Station Role
                 </label>
-                <select
+                <CustomSelect
                   value={role}
-                  onChange={(e) => setRole(e.target.value as "Operator" | "Supervisor" | "Manager")}
-                  className="h-[46px] w-full rounded-[12px] border border-[#D2D2D7] bg-[#F5F5F7] px-3.5 text-[14px] font-medium text-[#1D1D1F] outline-none transition focus:border-[#0071E3] focus:bg-white focus:ring-2 focus:ring-[#0071E3]/20"
-                >
-                  <option value="Operator">Plant Operator (2-Hour Encoding)</option>
-                  <option value="Supervisor">Shift Supervisor (Review & Locking)</option>
-                  <option value="Manager">Plant Manager (Full Admin Analytics)</option>
-                </select>
+                  onChange={(val) => setRole(val as "Operator" | "Supervisor" | "Manager")}
+                  options={[
+                    { value: "Operator", label: "Plant Operator (2-Hour Encoding)" },
+                    { value: "Supervisor", label: "Shift Supervisor (Review & Locking)" },
+                    { value: "Manager", label: "Plant Manager (Full Admin Analytics)" },
+                  ]}
+                />
               </div>
 
               {mode === "login" && (
@@ -251,11 +253,11 @@ export function AuthPage() {
                       type="checkbox"
                       checked={rememberShift}
                       onChange={(e) => setRememberShift(e.target.checked)}
-                      className="h-4 w-4 rounded border-[#D2D2D7] text-[#0071E3] focus:ring-[#0071E3]"
+                      className="h-4 w-4 rounded border-[#D2D2D7] text-[#1D1D1F] focus:ring-[#1D1D1F]"
                     />
                     <span>Remember shift login</span>
                   </label>
-                  <a href="#/auth" className="font-semibold text-[#0071E3] hover:underline">
+                  <a href="#/auth" className="font-semibold text-[#1D1D1F] hover:underline">
                     Forgot ID?
                   </a>
                 </div>
@@ -265,7 +267,7 @@ export function AuthPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="mt-2 flex h-[48px] w-full items-center justify-center gap-2 rounded-[14px] bg-[#0071E3] text-[15px] font-bold text-white shadow-[0_4px_16px_rgba(0,113,227,0.25)] transition-all hover:bg-[#005bb5] active:scale-[0.99] disabled:opacity-50"
+                className="mt-2 flex h-[48px] w-full items-center justify-center gap-2 rounded-[14px] bg-[#1D1D1F] text-[15px] font-bold text-white shadow-xs transition-all hover:bg-black active:scale-[0.99] disabled:opacity-50"
               >
                 <span>{mode === "login" ? "Sign In to Station" : "Create Operator Account"}</span>
                 <ArrowRight className="h-4 w-4" />
@@ -281,7 +283,7 @@ export function AuthPage() {
                 <button
                   type="button"
                   onClick={() => fillDemo("operator@ccb.com", "Operator")}
-                  className="rounded-[8px] border border-[#D2D2D7] bg-[#F5F5F7] px-2.5 py-1 text-[11px] font-semibold text-[#1D1D1F] transition hover:bg-[#0071E3] hover:text-white"
+                  className="rounded-[8px] border border-[#D2D2D7] bg-[#F5F5F7] px-2.5 py-1 text-[11px] font-semibold text-[#1D1D1F] transition hover:bg-[#1D1D1F] hover:text-white"
                 >
                   Fill Operator
                 </button>

@@ -5,6 +5,7 @@ import { PageShell, Panel } from "@/components/app/page-shell";
 import { STATIONS, TIME_SLOTS } from "@/config/stations";
 import type { TimeSlot } from "@/config/stations";
 import type { StationId } from "@/types/tracker";
+import { CustomSelect } from "@/components/ui/custom-select";
 import { useTracker } from "@/hooks/useTracker";
 import { cn } from "@/lib/utils";
 
@@ -200,7 +201,7 @@ export function DeptEntryPage({ stationId }: { stationId: StationId }) {
                     </label>
                     <div
                       className={cn(
-                        "flex items-center overflow-hidden rounded-[12px] border border-[#D2D2D7] bg-white transition-all focus-within:border-[#0071E3] focus-within:ring-2 focus-within:ring-[#0071E3]/20",
+                        "flex items-center overflow-hidden rounded-[12px] border border-[#D2D2D7] bg-white transition-all focus-within:border-[#1D1D1F] focus-within:ring-2 focus-within:ring-[#1D1D1F]/10",
                         errors.jobOrder && "border-[#ff3b30]",
                       )}
                     >
@@ -236,7 +237,7 @@ export function DeptEntryPage({ stationId }: { stationId: StationId }) {
                       value={brandName}
                       onChange={(e) => setBrandName(e.target.value)}
                       placeholder="e.g. FireMaster"
-                      className="h-[42px] w-full rounded-[12px] border border-[#D2D2D7] bg-white px-3 text-[14px] font-medium text-[#1D1D1F] outline-none transition-all focus:border-[#0071E3] focus:ring-2 focus:ring-[#0071E3]/20"
+                      className="h-[42px] w-full rounded-[12px] border border-[#D2D2D7] bg-white px-3 text-[14px] font-medium text-[#1D1D1F] outline-none transition-all focus:border-[#1D1D1F] focus:ring-2 focus:ring-[#1D1D1F]/10"
                     />
                   </div>
                 </div>
@@ -250,7 +251,7 @@ export function DeptEntryPage({ stationId }: { stationId: StationId }) {
               </p>
               <div className="space-y-2.5">
                 {/* CNF */}
-                <div className="flex items-center overflow-hidden rounded-[12px] border border-[#D2D2D7] bg-white transition-all focus-within:border-[#0071E3] focus-within:ring-2 focus-within:ring-[#0071E3]/20">
+                <div className="flex items-center overflow-hidden rounded-[12px] border border-[#D2D2D7] bg-white transition-all focus-within:border-[#1D1D1F] focus-within:ring-2 focus-within:ring-[#1D1D1F]/10">
                   <span className="flex h-[40px] w-[70px] select-none items-center justify-center border-r border-[#D2D2D7] bg-[#F5F5F7] text-[12px] font-bold text-[#1D1D1F] shrink-0">
                     CNF
                   </span>
@@ -266,7 +267,7 @@ export function DeptEntryPage({ stationId }: { stationId: StationId }) {
                 </div>
 
                 {/* CF */}
-                <div className="flex items-center overflow-hidden rounded-[12px] border border-[#D2D2D7] bg-white transition-all focus-within:border-[#0071E3] focus-within:ring-2 focus-within:ring-[#0071E3]/20">
+                <div className="flex items-center overflow-hidden rounded-[12px] border border-[#D2D2D7] bg-white transition-all focus-within:border-[#1D1D1F] focus-within:ring-2 focus-within:ring-[#1D1D1F]/10">
                   <span className="flex h-[40px] w-[70px] select-none items-center justify-center border-r border-[#D2D2D7] bg-[#F5F5F7] text-[12px] font-bold text-[#1D1D1F] shrink-0">
                     CF
                   </span>
@@ -282,7 +283,7 @@ export function DeptEntryPage({ stationId }: { stationId: StationId }) {
                 </div>
 
                 {/* C */}
-                <div className="flex items-center overflow-hidden rounded-[12px] border border-[#D2D2D7] bg-white transition-all focus-within:border-[#0071E3] focus-within:ring-2 focus-within:ring-[#0071E3]/20">
+                <div className="flex items-center overflow-hidden rounded-[12px] border border-[#D2D2D7] bg-white transition-all focus-within:border-[#1D1D1F] focus-within:ring-2 focus-within:ring-[#1D1D1F]/10">
                   <span className="flex h-[40px] w-[70px] select-none items-center justify-center border-r border-[#D2D2D7] bg-[#F5F5F7] text-[12px] font-bold text-[#1D1D1F] shrink-0">
                     C
                   </span>
@@ -318,7 +319,7 @@ export function DeptEntryPage({ stationId }: { stationId: StationId }) {
                       type="date"
                       value={date}
                       onChange={(e) => setDate(e.target.value)}
-                      className={cn("h-[42px] w-full rounded-[12px] border border-[#D2D2D7] bg-white px-3 text-[14px] font-medium text-[#1D1D1F] outline-none transition-all focus:border-[#0071E3] focus:ring-2 focus:ring-[#0071E3]/20", errors.date && "border-[#ff3b30]")}
+                      className={cn("h-[42px] w-full rounded-[12px] border border-[#D2D2D7] bg-white px-3 text-[14px] font-medium text-[#1D1D1F] outline-none transition-all focus:border-[#1D1D1F] focus:ring-2 focus:ring-[#1D1D1F]/10", errors.date && "border-[#ff3b30]")}
                     />
                     {errors.date && (
                       <p className="mt-1 text-[12px] text-[#ff3b30]">{errors.date}</p>
@@ -332,17 +333,12 @@ export function DeptEntryPage({ stationId }: { stationId: StationId }) {
                     >
                       Time slot
                     </label>
-                    <select
-                      id={`${uid}-slot`}
+                    <CustomSelect
                       value={timeSlot}
-                      onChange={(e) => setTimeSlot(e.target.value as TimeSlot)}
-                      className={cn("h-[42px] w-full rounded-[12px] border border-[#D2D2D7] bg-white px-3 text-[14px] font-medium text-[#1D1D1F] outline-none transition-all focus:border-[#0071E3] focus:ring-2 focus:ring-[#0071E3]/20 cursor-pointer", errors.timeSlot && "border-[#ff3b30]")}
-                    >
-                      <option value="">Select slot…</option>
-                      {TIME_SLOTS.map((s) => (
-                        <option key={s} value={s}>{s}</option>
-                      ))}
-                    </select>
+                      onChange={(val) => setTimeSlot(val as TimeSlot)}
+                      options={TIME_SLOTS.map((s) => ({ value: s, label: s }))}
+                      placeholder="Select slot…"
+                    />
                     {errors.timeSlot && (
                       <p className="mt-1 text-[12px] text-[#ff3b30]">{errors.timeSlot}</p>
                     )}
@@ -350,7 +346,6 @@ export function DeptEntryPage({ stationId }: { stationId: StationId }) {
                 </div>
               </div>
             </div>
-
           </div>
         </Panel>
 

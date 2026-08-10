@@ -24,6 +24,7 @@ import {
 } from "@/services/firestore/backjobService";
 import { getAllJobOrders } from "@/services/firestore/jobOrderService";
 import { cn } from "@/lib/utils";
+import { CustomSelect } from "@/components/ui/custom-select";
 
 const STATUS_CONFIG: Record<
   BackjobStatus,
@@ -31,30 +32,30 @@ const STATUS_CONFIG: Record<
 > = {
   Pending: {
     label: "Pending",
-    bg: "bg-[#FF9500]/10",
-    text: "text-[#FF9500]",
-    border: "border-[#FF9500]/30",
+    bg: "bg-[#F5F5F7]",
+    text: "text-[#6E6E73]",
+    border: "border-[#E5E5EA]",
     icon: Clock,
   },
   "In Progress": {
     label: "In Progress",
-    bg: "bg-[#0071E3]/10",
-    text: "text-[#0071E3]",
-    border: "border-[#0071E3]/30",
+    bg: "bg-[#1D1D1F]",
+    text: "text-white",
+    border: "border-[#1D1D1F]",
     icon: Wrench,
   },
   Resolved: {
     label: "Resolved",
-    bg: "bg-[#34C759]/10",
-    text: "text-[#34C759]",
-    border: "border-[#34C759]/30",
+    bg: "bg-[#F5F5F7]",
+    text: "text-[#1D1D1F]",
+    border: "border-[#E5E5EA]",
     icon: CheckCircle2,
   },
   Completed: {
     label: "Completed",
-    bg: "bg-[#5856D6]/10",
-    text: "text-[#5856D6]",
-    border: "border-[#5856D6]/30",
+    bg: "bg-[#1D1D1F]",
+    text: "text-white",
+    border: "border-[#1D1D1F]",
     icon: CheckCircle2,
   },
 };
@@ -262,7 +263,7 @@ export function BackjobPage() {
               className="btn-primary flex items-center gap-2 cursor-pointer"
             >
               <Plus className="h-4 w-4" strokeWidth={1.5} />
-              <span>+ New Backjob</span>
+              <span>New Backjob</span>
             </button>
           }
         >
@@ -276,7 +277,7 @@ export function BackjobPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search JO#, Brand, Reworks, or Reason..."
-                className="h-[40px] w-full rounded-[10px] border border-[#D2D2D7] bg-[#F5F5F7] pl-10 pr-4 text-[13px] font-medium text-[#1D1D1F] outline-none focus:border-[#0071E3] focus:bg-white"
+                className="h-[40px] w-full rounded-[10px] border border-[#D2D2D7] bg-[#F5F5F7] pl-10 pr-4 text-[13px] font-medium text-[#1D1D1F] outline-none focus:border-[#1D1D1F] focus:bg-white"
               />
             </div>
 
@@ -291,7 +292,7 @@ export function BackjobPage() {
                   className={cn(
                     "rounded-[7px] px-3 py-1 text-[12px] font-semibold transition-all cursor-pointer",
                     statusFilter === st
-                      ? "bg-white text-[#0071E3] shadow-xs"
+                      ? "bg-[#1D1D1F] text-white shadow-xs"
                       : "text-[#6E6E73] hover:text-[#1D1D1F]",
                   )}
                 >
@@ -320,7 +321,7 @@ export function BackjobPage() {
                   <tr>
                     <td colSpan={7} className="px-4 py-12 text-center text-[#6E6E73]">
                       <div className="flex items-center justify-center gap-2">
-                        <RefreshCw className="h-4 w-4 animate-spin text-[#0071E3]" />
+                        <RefreshCw className="h-4 w-4 animate-spin text-[#1D1D1F]" />
                         <span>Loading Backjobs from Cloud Firestore...</span>
                       </div>
                     </td>
@@ -330,7 +331,7 @@ export function BackjobPage() {
                     <td colSpan={7} className="px-4 py-12 text-center text-[#6E6E73]">
                       <RotateCcw className="mx-auto h-8 w-8 text-[#A1A1A6] mb-2" />
                       <p className="font-semibold text-[#1D1D1F]">No Backjobs found</p>
-                      <p className="text-[12px] mt-1">Click "+ New Backjob" to create your first entry.</p>
+                      <p className="text-[12px] mt-1">Click "New Backjob" to create your first entry.</p>
                     </td>
                   </tr>
                 ) : (
@@ -340,12 +341,12 @@ export function BackjobPage() {
 
                     return (
                       <tr key={bj.id} className="hover:bg-[#F5F5F7]/50 transition-colors">
-                        <td className="px-4 py-3 font-bold text-[#0071E3]">{bj.joNumber}</td>
+                        <td className="px-4 py-3 font-semibold text-[#1D1D1F]">{bj.joNumber}</td>
                         <td className="px-4 py-3 font-semibold text-[#1D1D1F]">{bj.brand}</td>
                         <td className="px-4 py-3 font-medium text-[#1D1D1F]">
                           {bj.reworksToPerform}
                         </td>
-                        <td className="px-4 py-3 font-bold text-[#0071E3]">{bj.qty}</td>
+                        <td className="px-4 py-3 font-bold text-[#1D1D1F]">{bj.qty}</td>
                         <td className="px-4 py-3 text-[#6E6E73] max-w-[180px] truncate">
                           {bj.reason || "—"}
                         </td>
@@ -367,7 +368,7 @@ export function BackjobPage() {
                             <button
                               type="button"
                               onClick={() => handleOpenEditModal(bj)}
-                              className="rounded-lg p-1.5 text-[#6E6E73] hover:bg-[#F5F5F7] hover:text-[#0071E3] transition-colors cursor-pointer"
+                              className="rounded-lg p-1.5 text-[#6E6E73] hover:bg-[#F5F5F7] hover:text-[#1D1D1F] transition-colors cursor-pointer"
                               title="Edit Backjob"
                             >
                               <Edit2 className="h-4 w-4" />
@@ -403,7 +404,7 @@ export function BackjobPage() {
           <div className="w-full max-w-lg rounded-[16px] bg-white p-6 shadow-2xl border border-[#D2D2D7] my-8">
             <div className="flex items-center justify-between border-b border-[#D2D2D7] pb-4">
               <div className="flex items-center gap-2">
-                <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#0071E3]/10 text-[#0071E3]">
+                <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#F5F5F7] border border-[#E5E5EA] text-[#1D1D1F]">
                   <Layers className="h-4 w-4" />
                 </span>
                 <h3 className="text-[17px] font-semibold text-[#1D1D1F]">
@@ -430,20 +431,15 @@ export function BackjobPage() {
                 <label className="block text-[12px] font-semibold uppercase tracking-[0.05em] text-[#6E6E73]">
                   Select Job Order (JO# from Database) *
                 </label>
-                <select
+                <CustomSelect
                   value={selectedJoId}
-                  onChange={(e) => handleSelectJoFromDb(e.target.value)}
-                  className="mt-1.5 h-[40px] w-full rounded-[10px] border border-[#D2D2D7] bg-white px-3 text-[13px] font-bold text-[#1D1D1F] outline-none focus:border-[#0071E3] focus:ring-2 focus:ring-[#0071E3]/20 cursor-pointer"
-                >
-                  <option value="" disabled>
-                    -- Select a Job Order saved in database --
-                  </option>
-                  {jobOrders.map((jo) => (
-                    <option key={jo.id} value={jo.id}>
-                      {jo.id}{jo.brand && jo.brand !== "Standard" && jo.brand !== "Standard Brand" ? ` — ${jo.brand}` : ""}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(val) => handleSelectJoFromDb(val)}
+                  options={jobOrders.map((jo) => ({
+                    value: jo.id,
+                    label: `${jo.id}${jo.brand && jo.brand !== "Standard" && jo.brand !== "Standard Brand" ? ` — ${jo.brand}` : ""}`,
+                  }))}
+                  placeholder="Select a Job Order saved in database..."
+                />
               </div>
 
               {/* JO# & Brand Name (Auto-filled) */}
@@ -489,7 +485,7 @@ export function BackjobPage() {
                     value={reworksInput}
                     onChange={(e) => setReworksInput(e.target.value)}
                     required
-                    className="mt-1.5 w-full rounded-[10px] border border-[#D2D2D7] px-3 py-2 text-[13px] font-medium text-[#1D1D1F] outline-none focus:border-[#0071E3] focus:ring-2 focus:ring-[#0071E3]/20"
+                    className="mt-1.5 w-full rounded-[10px] border border-[#D2D2D7] px-3 py-2 text-[13px] font-medium text-[#1D1D1F] outline-none focus:border-[#1D1D1F] focus:ring-2 focus:ring-[#1D1D1F]/10"
                   />
                 </div>
 
@@ -505,7 +501,7 @@ export function BackjobPage() {
                     value={qtyInput}
                     onChange={(e) => setQtyInput(e.target.value.replace(/\D/g, ""))}
                     required
-                    className="mt-1.5 w-full rounded-[10px] border border-[#D2D2D7] px-3 py-2 text-[13px] font-bold tabular text-[#1D1D1F] outline-none focus:border-[#0071E3] focus:ring-2 focus:ring-[#0071E3]/20"
+                    className="mt-1.5 w-full rounded-[10px] border border-[#D2D2D7] px-3 py-2 text-[13px] font-bold tabular text-[#1D1D1F] outline-none focus:border-[#1D1D1F] focus:ring-2 focus:ring-[#1D1D1F]/10"
                   />
                 </div>
               </div>
@@ -520,7 +516,7 @@ export function BackjobPage() {
                   onChange={(e) => setReasonInput(e.target.value)}
                   placeholder="e.g. Leaking valve observed during pressure test..."
                   rows={2}
-                  className="mt-1.5 w-full rounded-[10px] border border-[#D2D2D7] bg-white p-3 text-[13px] font-medium text-[#1D1D1F] outline-none focus:border-[#0071E3]"
+                  className="mt-1.5 w-full rounded-[10px] border border-[#D2D2D7] bg-white p-3 text-[13px] font-medium text-[#1D1D1F] outline-none focus:border-[#1D1D1F]"
                 />
               </div>
 
@@ -551,7 +547,7 @@ export function BackjobPage() {
           <div className="w-full max-w-lg rounded-[16px] bg-white p-6 shadow-2xl border border-[#D2D2D7] my-8">
             <div className="flex items-center justify-between border-b border-[#D2D2D7] pb-4">
               <div className="flex items-center gap-2">
-                <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#0071E3]/10 text-[#0071E3]">
+                <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#F5F5F7] border border-[#E5E5EA] text-[#1D1D1F]">
                   <Layers className="h-4 w-4" />
                 </span>
                 <h3 className="text-[17px] font-semibold text-[#1D1D1F]">
@@ -579,16 +575,16 @@ export function BackjobPage() {
                   <label className="block text-[12px] font-semibold uppercase tracking-[0.05em] text-[#6E6E73]">
                     Status
                   </label>
-                  <select
+                  <CustomSelect
                     value={statusInput}
-                    onChange={(e) => setStatusInput(e.target.value as BackjobStatus)}
-                    className="mt-1.5 h-[38px] w-full rounded-[10px] border border-[#D2D2D7] bg-white px-3 text-[13px] font-bold text-[#1D1D1F] outline-none focus:border-[#0071E3] cursor-pointer"
-                  >
-                    <option value="Pending">Pending</option>
-                    <option value="In Progress">In Progress</option>
-                    <option value="Resolved">Resolved</option>
-                    <option value="Completed">Completed</option>
-                  </select>
+                    onChange={(val) => setStatusInput(val as BackjobStatus)}
+                    options={[
+                      { value: "Pending", label: "Pending" },
+                      { value: "In Progress", label: "In Progress" },
+                      { value: "Resolved", label: "Resolved" },
+                      { value: "Completed", label: "Completed" },
+                    ]}
+                  />
                 </div>
 
                 {/* JO Number */}
@@ -601,7 +597,7 @@ export function BackjobPage() {
                     value={joNumberInput}
                     onChange={(e) => setJoNumberInput(e.target.value)}
                     required
-                    className="mt-1.5 h-[38px] w-full rounded-[10px] border border-[#D2D2D7] bg-white px-3 text-[13px] font-medium text-[#1D1D1F] outline-none focus:border-[#0071E3]"
+                    className="mt-1.5 h-[38px] w-full rounded-[10px] border border-[#D2D2D7] bg-white px-3 text-[13px] font-medium text-[#1D1D1F] outline-none focus:border-[#1D1D1F]"
                   />
                 </div>
               </div>
@@ -616,7 +612,7 @@ export function BackjobPage() {
                   value={brandInput}
                   onChange={(e) => setBrandInput(e.target.value)}
                   required
-                  className="mt-1.5 h-[38px] w-full rounded-[10px] border border-[#D2D2D7] bg-white px-3 text-[13px] font-medium text-[#1D1D1F] outline-none focus:border-[#0071E3]"
+                  className="mt-1.5 h-[38px] w-full rounded-[10px] border border-[#D2D2D7] bg-white px-3 text-[13px] font-medium text-[#1D1D1F] outline-none focus:border-[#1D1D1F]"
                 />
               </div>
 
@@ -631,7 +627,7 @@ export function BackjobPage() {
                     value={reworksInput}
                     onChange={(e) => setReworksInput(e.target.value)}
                     required
-                    className="mt-1.5 w-full rounded-[10px] border border-[#D2D2D7] px-3 py-2 text-[13px] font-medium text-[#1D1D1F] outline-none focus:border-[#0071E3]"
+                    className="mt-1.5 w-full rounded-[10px] border border-[#D2D2D7] px-3 py-2 text-[13px] font-medium text-[#1D1D1F] outline-none focus:border-[#1D1D1F]"
                   />
                 </div>
 
@@ -646,7 +642,7 @@ export function BackjobPage() {
                     value={qtyInput}
                     onChange={(e) => setQtyInput(e.target.value.replace(/\D/g, ""))}
                     required
-                    className="mt-1.5 w-full rounded-[10px] border border-[#D2D2D7] px-3 py-2 text-[13px] font-bold tabular text-[#1D1D1F] outline-none focus:border-[#0071E3]"
+                    className="mt-1.5 w-full rounded-[10px] border border-[#D2D2D7] px-3 py-2 text-[13px] font-bold tabular text-[#1D1D1F] outline-none focus:border-[#1D1D1F]"
                   />
                 </div>
               </div>
@@ -660,7 +656,7 @@ export function BackjobPage() {
                   value={reasonInput}
                   onChange={(e) => setReasonInput(e.target.value)}
                   rows={2}
-                  className="mt-1.5 w-full rounded-[10px] border border-[#D2D2D7] bg-white p-3 text-[13px] font-medium text-[#1D1D1F] outline-none focus:border-[#0071E3]"
+                  className="mt-1.5 w-full rounded-[10px] border border-[#D2D2D7] bg-white p-3 text-[13px] font-medium text-[#1D1D1F] outline-none focus:border-[#1D1D1F]"
                 />
               </div>
 

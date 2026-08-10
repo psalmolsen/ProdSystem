@@ -362,8 +362,8 @@ export function EntryPanel({
           {rows.length === 0 ? (
             <div className="grid min-h-[200px] place-items-center rounded-[12px] border border-dashed border-[#D2D2D7] p-6 text-center">
               <div className="max-w-xs">
-                <span className="mx-auto grid h-12 w-12 place-items-center rounded-[12px] bg-[rgba(0,113,227,0.08)]">
-                  <ClipboardList className="h-5 w-5 text-[#0071E3]" strokeWidth={1.5} />
+                <span className="mx-auto grid h-12 w-12 place-items-center rounded-[12px] bg-[#F5F5F7] border border-[#E5E5EA]">
+                  <ClipboardList className="h-5 w-5 text-[#1D1D1F]" strokeWidth={1.5} />
                 </span>
                 <p className="mt-4 text-[13px] font-medium text-[#1D1D1F]/80">
                   No entries yet
@@ -395,7 +395,7 @@ export function EntryPanel({
                   </div>
                   <span className="block h-1.5 w-full overflow-hidden rounded-full bg-[#F5F5F7]">
                     <span
-                      className="block h-full rounded-full bg-[#0071E3]"
+                      className="block h-full rounded-full bg-[#1D1D1F]"
                       style={{
                         width: `${maxEntry > 0 ? Math.max(3, (entry.output / maxEntry) * 100) : 0}%`,
                         transition: "width 400ms cubic-bezier(0.4,0,0.2,1)",

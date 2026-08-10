@@ -17,8 +17,8 @@ const primaryMix = (pct: number, base: string): string =>
 
 const connectorColor = (intensity: number, active: boolean): string =>
   active
-    ? "rgba(0, 113, 227, 0.35)"
-    : "rgba(0, 113, 227, 0.20)";
+    ? "rgba(29, 29, 31, 0.35)"
+    : "rgba(29, 29, 31, 0.15)";
 
 const connectorThickness = (intensity: number, active: boolean): number =>
   active ? 3.5 + 3.5 * intensity : 3;
@@ -46,8 +46,8 @@ function FlowNode({
       aria-pressed={selected}
       title={`${label} \u00b7 ${total} cyl`}
       className={cn(
-        "relative flex min-h-[72px] min-w-0 flex-1 flex-col justify-between gap-1 overflow-hidden rounded-[10px] border border-[rgba(0,113,227,0.16)] bg-[rgba(0,113,227,0.06)] px-2 py-2 text-left shadow-[0_2px_6px_rgba(0,0,0,0.04)] transition-all duration-200 hover:-translate-y-px hover:shadow-[0_4px_16px_rgba(0,0,0,0.08)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] focus-visible:ring-offset-1",
-        selected && "border-[#0071E3] ring-2 ring-[rgba(0,113,227,0.25)]",
+        "relative flex min-h-[72px] min-w-0 flex-1 flex-col justify-between gap-1 overflow-hidden rounded-[10px] border border-[#E5E5EA] bg-[#FBFBFC] px-2.5 py-2 text-left shadow-[0_2px_6px_rgba(0,0,0,0.02)] transition-all duration-200 hover:-translate-y-px hover:border-[#D2D2D7] hover:shadow-[0_4px_12px_rgba(0,0,0,0.06)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F] focus-visible:ring-offset-1",
+        selected && "border-[#1D1D1F] bg-white ring-2 ring-[#1D1D1F]/20 shadow-sm",
         bottleneck && !selected && "trace-overload",
       )}
     >
@@ -91,8 +91,8 @@ function HorizontalConnector({
           className="flow-glow"
           style={{
             animationName: direction === "ltr" ? "flow-glow-ltr" : "flow-glow-rtl",
-            background: "linear-gradient(90deg, transparent 0%, #0071E3 35%, #FFFFFF 50%, #0071E3 65%, transparent 100%)",
-            filter: "drop-shadow(0 0 4px #0071E3)",
+            background: "linear-gradient(90deg, transparent 0%, #1D1D1F 35%, #FFFFFF 50%, #1D1D1F 65%, transparent 100%)",
+            filter: "drop-shadow(0 0 4px #1D1D1F)",
             opacity: active ? 1 : 0.85,
           }}
         />
@@ -131,8 +131,8 @@ function VerticalConnector({
           className="flow-glow"
           style={{
             animationName: "flow-glow-y",
-            background: "linear-gradient(180deg, transparent 0%, #0071E3 35%, #FFFFFF 50%, #0071E3 65%, transparent 100%)",
-            filter: "drop-shadow(0 0 4px #0071E3)",
+            background: "linear-gradient(180deg, transparent 0%, #1D1D1F 35%, #FFFFFF 50%, #1D1D1F 65%, transparent 100%)",
+            filter: "drop-shadow(0 0 4px #1D1D1F)",
             width: "100%",
             height: "75%",
             opacity: active ? 1 : 0.85,
@@ -193,7 +193,7 @@ function StationRow({
           {STATION_LABELS[station.id] || station.id}
         </h3>
         <DirectionIcon
-          className="h-3.5 w-3.5 text-[#0071E3]/60"
+          className="h-3.5 w-3.5 text-[#1D1D1F]/60"
           strokeWidth={1.75}
         />
       </div>
@@ -293,8 +293,8 @@ export function ProductionLanes({
                 }
                 aria-pressed={goodSelected}
                 className={cn(
-                  "relative flex w-[240px] min-h-[72px] flex-col justify-between rounded-[10px] border border-[rgba(0,113,227,0.16)] bg-[rgba(0,113,227,0.06)] p-3 text-left shadow-[0_2px_6px_rgba(0,0,0,0.04)] transition-all duration-200 hover:-translate-y-px hover:shadow-[0_4px_16px_rgba(0,0,0,0.08)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3]",
-                  goodSelected && "border-[#0071E3] ring-2 ring-[rgba(0,113,227,0.25)]",
+                  "relative flex w-[240px] min-h-[72px] flex-col justify-between rounded-[10px] border border-[#E5E5EA] bg-[#FBFBFC] p-3 text-left shadow-[0_2px_6px_rgba(0,0,0,0.02)] transition-all duration-200 hover:-translate-y-px hover:border-[#D2D2D7] hover:shadow-[0_4px_12px_rgba(0,0,0,0.06)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F]",
+                  goodSelected && "border-[#1D1D1F] bg-white ring-2 ring-[#1D1D1F]/20 shadow-sm",
                 )}
               >
                 <div className="flex items-center justify-between">

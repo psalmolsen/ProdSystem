@@ -50,9 +50,9 @@ export function AppSidebar({
         )}
       >
         {/* Brand header */}
-        <div className="flex h-[72px] items-center justify-between border-b border-[#D2D2D7] px-5">
+        <div className="flex h-[72px] items-center justify-between border-b border-[#E5E5EA] px-5">
           <div className="flex items-center gap-3 min-w-0">
-            <span className="grid h-[38px] w-[38px] shrink-0 place-items-center rounded-[10px] bg-[#0071E3]/10">
+            <span className="grid h-[38px] w-[38px] shrink-0 place-items-center rounded-[10px] bg-[#F5F5F7] border border-[#E5E5EA]">
               <img src={logo} alt="CCB Logo" className="h-[28px] w-[28px] object-contain" />
             </span>
             <div className="min-w-0 flex-1">
@@ -83,14 +83,14 @@ export function AppSidebar({
                 href={`#${item.to}`}
                 onClick={onCloseMobile}
                 className={cn(
-                  "flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[13px] font-medium transition-colors duration-200",
+                  "flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[13px] font-medium transition-all duration-200",
                   active
-                    ? "bg-[rgba(0,113,227,0.10)] text-[#0071E3] font-semibold"
-                    : "text-[#1D1D1F]/70 hover:bg-[#F5F5F7] hover:text-[#1D1D1F]",
+                    ? "bg-[#1D1D1F] text-white font-semibold shadow-xs"
+                    : "text-[#6E6E73] hover:bg-[#F5F5F7] hover:text-[#1D1D1F]",
                 )}
               >
                 <item.icon
-                  className={cn("h-[17px] w-[17px] shrink-0", active ? "text-[#0071E3]" : "text-[#6E6E73]")}
+                  className={cn("h-[17px] w-[17px] shrink-0", active ? "text-white" : "text-[#6E6E73]")}
                   strokeWidth={1.5}
                 />
                 <span className="truncate">{item.label}</span>
@@ -100,12 +100,12 @@ export function AppSidebar({
         </nav>
 
         {/* User footer */}
-        <div className="border-t border-[#D2D2D7] p-3">
+        <div className="border-t border-[#E5E5EA] p-3">
           <div className="flex w-full items-center gap-3 rounded-[10px] px-2.5 py-2.5 text-left">
             {user?.photoURL ? (
               <img src={user.photoURL} alt={user.displayName || "User"} className="h-8 w-8 rounded-full object-cover shrink-0" />
             ) : (
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#0071E3] text-[11px] font-semibold text-white">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#1D1D1F] text-[11px] font-semibold text-white">
                 {(user?.displayName || user?.email || "U").substring(0, 2).toUpperCase()}
               </span>
             )}

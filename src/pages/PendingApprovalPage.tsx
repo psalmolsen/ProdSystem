@@ -10,8 +10,8 @@ export function PendingApprovalPage() {
     <div className="flex min-h-screen w-full flex-col bg-[#F5F5F7] lg:flex-row">
       {/* ── Left Hero / Branding Panel ────────────────────────────────────── */}
       <div className="relative flex flex-col justify-between overflow-hidden bg-[#1D1D1F] p-8 text-white lg:w-[48%] xl:w-[45%] xl:p-14">
-        <div className="pointer-events-none absolute -top-24 -left-24 h-96 w-96 rounded-full bg-[#0071E3]/20 blur-[120px]" />
-        <div className="pointer-events-none absolute -bottom-24 -right-24 h-96 w-96 rounded-full bg-[#FF9500]/15 blur-[120px]" />
+        <div className="pointer-events-none absolute -top-24 -left-24 h-96 w-96 rounded-full bg-white/5 blur-[100px]" />
+        <div className="pointer-events-none absolute -bottom-24 -right-24 h-96 w-96 rounded-full bg-white/5 blur-[100px]" />
 
         {/* Header & Logo */}
         <div className="relative z-10">
@@ -33,7 +33,7 @@ export function PendingApprovalPage() {
         {/* Feature Highlights */}
         <div className="relative z-10 my-12 space-y-8">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#FF9500]/40 bg-[#FF9500]/15 px-3.5 py-1.5 text-[12px] font-semibold text-[#FFB340]">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#E5E5EA]/30 bg-white/10 px-3.5 py-1.5 text-[12px] font-semibold text-white">
               <Clock className="h-3.5 w-3.5" />
               <span>Access Pending</span>
             </div>
@@ -56,7 +56,7 @@ export function PendingApprovalPage() {
         <div className="mx-auto w-full max-w-md space-y-8">
           <div className="rounded-2xl border border-[#E5E5EA] bg-white p-8 shadow-[0_4px_24px_rgba(0,0,0,0.06)]">
             <div className="text-center">
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#FF9500]/10 p-3 border border-[#FF9500]/30 text-[#FF9500]">
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#F5F5F7] p-3 border border-[#E5E5EA] text-[#1D1D1F]">
                 <Clock className="h-8 w-8" />
               </div>
 
@@ -67,11 +67,11 @@ export function PendingApprovalPage() {
               {/* Exact required notification lines */}
               <div className="mt-6 rounded-xl bg-[#F5F5F7] p-5 text-left space-y-3.5 border border-[#E5E5EA]">
                 <p className="text-sm font-medium text-[#1D1D1F] flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-[#34C759]"></span>
+                  <span className="h-2 w-2 rounded-full bg-[#1D1D1F]"></span>
                   Your account has been created.
                 </p>
                 <p className="text-sm font-medium text-[#1D1D1F] flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-[#0071E3]"></span>
+                  <span className="h-2 w-2 rounded-full bg-[#1D1D1F]"></span>
                   Your access request has been submitted.
                 </p>
                 <p className="text-sm text-[#6E6E73]">
@@ -89,8 +89,8 @@ export function PendingApprovalPage() {
                 {user.photoURL ? (
                   <img src={user.photoURL} alt={user.displayName || "User"} className="h-10 w-10 rounded-full object-cover shrink-0" />
                 ) : (
-                  <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#0071E3] text-sm font-semibold text-white">
-                    {(user.displayName || user.email || "U").substring(0, 2).toUpperCase()}
+                  <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#1D1D1F] text-sm font-semibold text-white">
+                    {(user?.displayName || user?.email || "U").substring(0, 2).toUpperCase()}
                   </div>
                 )}
                 <div className="min-w-0 flex-1">

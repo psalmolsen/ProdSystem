@@ -1,6 +1,13 @@
 import type { Timestamp } from "firebase/firestore";
 
-export type JobOrderStatus = "Active" | "Pending" | "Completed" | "Cancelled";
+export type JobOrderStatus =
+  | "Pending"
+  | "Ongoing"
+  | "Finished"
+  | "Delivered"
+  | "Active"
+  | "Completed"
+  | "Cancelled";
 export type CylinderVariant = "11 kg" | "22 kg" | "50 kg";
 
 export interface VariantBreakdown {

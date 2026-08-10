@@ -36,7 +36,7 @@ export function NewJobOrderForm({
             htmlFor="new-wo"
             className="mb-1.5 block text-[13px] font-bold text-[#1D1D1F]"
           >
-            JO # <span className="text-[#0071E3]">*</span>
+            JO # <span className="text-[#1D1D1F]">*</span>
           </label>
           <input
             id="new-wo"

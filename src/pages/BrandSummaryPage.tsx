@@ -5,6 +5,7 @@ import type { JobOrder } from "@/types/jobOrder";
 import { getAllJobOrders } from "@/services/firestore/jobOrderService";
 import { getJobOrderProductionStepTotals } from "@/services/firestore/productionService";
 import { cn } from "@/lib/utils";
+import { CustomSelect } from "@/components/ui/custom-select";
 
 interface JobOrderBrandMetrics {
   jobOrder: JobOrder;
@@ -259,7 +260,7 @@ export function BrandSummaryPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search JO#, Work Order, or Brand Name..."
-                className="h-[40px] w-full rounded-[10px] border border-[#D2D2D7] bg-[#F5F5F7] pl-10 pr-4 text-[13px] font-medium text-[#1D1D1F] outline-none focus:border-[#0071E3] focus:bg-white"
+                className="h-[40px] w-full rounded-[10px] border border-[#D2D2D7] bg-[#F5F5F7] pl-10 pr-4 text-[13px] font-medium text-[#1D1D1F] outline-none focus:border-[#1D1D1F] focus:bg-white"
               />
             </div>
 
@@ -269,19 +270,15 @@ export function BrandSummaryPage() {
               <label htmlFor="brand-filter" className="text-[12px] font-bold text-[#6E6E73]">
                 Filter Brand:
               </label>
-              <select
-                id="brand-filter"
+              <CustomSelect
                 value={selectedBrandFilter}
-                onChange={(e) => setSelectedBrandFilter(e.target.value)}
-                className="h-[40px] min-w-[180px] rounded-[10px] border border-[#D2D2D7] bg-white px-3 text-[13px] font-bold text-[#1D1D1F] outline-none focus:border-[#0071E3] cursor-pointer"
-              >
-                <option value="All">All Brands ({availableBrands.length})</option>
-                {availableBrands.map((brand) => (
-                  <option key={brand} value={brand}>
-                    {brand}
-                  </option>
-                ))}
-              </select>
+                onChange={(val) => setSelectedBrandFilter(val)}
+                options={[
+                  { value: "All", label: `All Brands (${availableBrands.length})` },
+                  ...availableBrands.map((b) => ({ value: b, label: b })),
+                ]}
+                className="w-52"
+              />
             </div>
           </div>
 
@@ -289,7 +286,7 @@ export function BrandSummaryPage() {
           {loading ? (
             <div className="grid min-h-[200px] place-items-center text-[#6E6E73]">
               <div className="flex items-center gap-2">
-                <RefreshCw className="h-5 w-5 animate-spin text-[#0071E3]" />
+                <RefreshCw className="h-5 w-5 animate-spin text-[#1D1D1F]" />
                 <span className="text-[14px] font-medium">Loading Brand Summary from Firestore...</span>
               </div>
             </div>
@@ -375,7 +372,7 @@ export function BrandSummaryPage() {
 
                           return (
                             <tr key={m.jobOrder.id} className="hover:bg-[#F5F5F7]/50 transition-colors">
-                              <td className="px-5 py-3.5 font-bold text-[#0071E3]">
+                              <td className="px-5 py-3.5 font-semibold text-[#1D1D1F]">
                                 {m.jobOrder.id}
                               </td>
                               <td className="px-5 py-3.5 text-[12px]">
@@ -388,7 +385,7 @@ export function BrandSummaryPage() {
                                   if (!hasVariants) {
                                     return (
                                       <div className="grid grid-cols-[45px_minmax(75px,auto)_minmax(60px,auto)_minmax(60px,auto)] items-center gap-x-3 text-[12px]">
-                                        <span className="font-bold text-[#0071E3]">11kg:</span>
+                                        <span className="font-bold text-[#1D1D1F]">11kg:</span>
                                         <span><span className="text-[#6E6E73] font-medium">CNF:</span> <span className="font-semibold text-[#1D1D1F]">{m.jobOrder.cnf || 0}</span></span>
                                         <span><span className="text-[#6E6E73] font-medium">CF:</span> <span className="font-semibold text-[#1D1D1F]">{m.jobOrder.cf || 0}</span></span>
                                         <span><span className="text-[#6E6E73] font-medium">CN:</span> <span className="font-semibold text-[#1D1D1F]">{m.jobOrder.cn || m.jobOrder.c || 0}</span></span>
@@ -400,7 +397,7 @@ export function BrandSummaryPage() {
                                     <div className="space-y-1 text-[12px]">
                                       {v11 && (Number(v11.cnf || 0) > 0 || Number(v11.cf || 0) > 0 || Number(v11.cn || 0) > 0) && (
                                         <div className="grid grid-cols-[45px_minmax(75px,auto)_minmax(60px,auto)_minmax(60px,auto)] items-center gap-x-3 text-[12px]">
-                                          <span className="font-bold text-[#0071E3]">11kg:</span>
+                                          <span className="font-bold text-[#1D1D1F]">11kg:</span>
                                           <span><span className="text-[#6E6E73] font-medium">CNF:</span> <span className="font-semibold text-[#1D1D1F]">{v11.cnf || 0}</span></span>
                                           <span><span className="text-[#6E6E73] font-medium">CF:</span> <span className="font-semibold text-[#1D1D1F]">{v11.cf || 0}</span></span>
                                           <span><span className="text-[#6E6E73] font-medium">CN:</span> <span className="font-semibold text-[#1D1D1F]">{v11.cn || 0}</span></span>
@@ -408,7 +405,7 @@ export function BrandSummaryPage() {
                                       )}
                                       {v22 && (Number(v22.cnf || 0) > 0 || Number(v22.cf || 0) > 0 || Number(v22.cn || 0) > 0) && (
                                         <div className="grid grid-cols-[45px_minmax(75px,auto)_minmax(60px,auto)_minmax(60px,auto)] items-center gap-x-3 text-[12px]">
-                                          <span className="font-bold text-[#0071E3]">22kg:</span>
+                                          <span className="font-bold text-[#1D1D1F]">22kg:</span>
                                           <span><span className="text-[#6E6E73] font-medium">CNF:</span> <span className="font-semibold text-[#1D1D1F]">{v22.cnf || 0}</span></span>
                                           <span><span className="text-[#6E6E73] font-medium">CF:</span> <span className="font-semibold text-[#1D1D1F]">{v22.cf || 0}</span></span>
                                           <span><span className="text-[#6E6E73] font-medium">CN:</span> <span className="font-semibold text-[#1D1D1F]">{v22.cn || 0}</span></span>
@@ -416,7 +413,7 @@ export function BrandSummaryPage() {
                                       )}
                                       {v50 && (Number(v50.cnf || 0) > 0 || Number(v50.cf || 0) > 0 || Number(v50.cn || 0) > 0) && (
                                         <div className="grid grid-cols-[45px_minmax(75px,auto)_minmax(60px,auto)_minmax(60px,auto)] items-center gap-x-3 text-[12px]">
-                                          <span className="font-bold text-[#0071E3]">50kg:</span>
+                                          <span className="font-bold text-[#1D1D1F]">50kg:</span>
                                           <span><span className="text-[#6E6E73] font-medium">CNF:</span> <span className="font-semibold text-[#1D1D1F]">{v50.cnf || 0}</span></span>
                                           <span><span className="text-[#6E6E73] font-medium">CF:</span> <span className="font-semibold text-[#1D1D1F]">{v50.cf || 0}</span></span>
                                           <span><span className="text-[#6E6E73] font-medium">CN:</span> <span className="font-semibold text-[#1D1D1F]">{v50.cn || 0}</span></span>
@@ -429,7 +426,7 @@ export function BrandSummaryPage() {
                               <td className="px-5 py-3.5 font-medium text-[#1D1D1F]">
                                 {reqParts.join(" · ")}
                               </td>
-                              <td className="px-5 py-3.5 text-right font-bold text-[#0071E3]">
+                              <td className="px-5 py-3.5 text-right font-bold text-[#1D1D1F]">
                                 {m.targetTotal} cyl
                               </td>
                               <td className="px-5 py-3.5 text-right font-bold text-[#1D1D1F]">
@@ -444,8 +441,10 @@ export function BrandSummaryPage() {
                               <td className="px-5 py-3.5 text-right font-bold text-[#1D1D1F]">
                                 {m.overallTotal}
                               </td>
-                              <td className="px-5 py-3.5 font-bold text-[11px] text-[#34C759]">
-                                {m.jobOrder.status || "Active"}
+                              <td className="px-5 py-3.5 font-semibold text-[11px]">
+                                <span className="inline-flex items-center rounded-full bg-[#F5F5F7] border border-[#E5E5EA] px-2.5 py-0.5 text-[#1D1D1F] uppercase">
+                                  {m.jobOrder.status || "Active"}
+                                </span>
                               </td>
                             </tr>
                           );

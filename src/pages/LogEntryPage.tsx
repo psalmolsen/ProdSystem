@@ -7,13 +7,14 @@ import {
   GaugeCircle,
   Wrench,
   PaintRoller,
-  Droplets,
+  Paintbrush,
   Layers,
   RefreshCw,
   AlertCircle,
 } from "lucide-react";
 import { PageShell, Panel } from "@/components/app/page-shell";
 import { STATIONS, TIME_SLOTS } from "@/config/stations";
+import { CustomSelect } from "@/components/ui/custom-select";
 import type { TimeSlot as LegacyTimeSlot } from "@/config/stations";
 import type { StationId } from "@/types/tracker";
 import type { JobOrder } from "@/types/jobOrder";
@@ -39,10 +40,10 @@ const DEPT_TABS: {
     label: "CTC 1",
     short: "CTC1",
     icon: ClipboardCheck,
-    color: "#0071E3",
-    activeBg: "rgba(0,113,227,0.10)",
-    activeText: "#0071E3",
-    activeBorder: "#0071E3",
+    color: "#1D1D1F",
+    activeBg: "rgba(29,29,31,0.08)",
+    activeText: "#1D1D1F",
+    activeBorder: "#1D1D1F",
   },
   {
     id: "CTC2",
@@ -78,7 +79,7 @@ const DEPT_TABS: {
     id: "Cosmetics",
     label: "Cosmetics",
     short: "CSM",
-    icon: Droplets,
+    icon: Paintbrush,
     color: "#FF375F",
     activeBg: "rgba(255,55,95,0.10)",
     activeText: "#FF375F",
@@ -414,34 +415,24 @@ export function LogEntryPage() {
 
                     {loadingOrders ? (
                       <div className="flex h-[42px] items-center gap-2 rounded-[12px] border border-[#D2D2D7] bg-[#F5F5F7] px-3 text-[13px] text-[#6E6E73]">
-                        <RefreshCw className="h-4 w-4 animate-spin text-[#0071E3]" />
+                        <RefreshCw className="h-4 w-4 animate-spin text-[#1D1D1F]" />
                         <span>Loading Job Orders...</span>
                       </div>
                     ) : (
-                      <select
-                        id={`${uid}-jo-select`}
+                      <CustomSelect
                         value={selectedJoId}
-                        onChange={(e) => {
-                          const val = e.target.value;
+                        onChange={(val) => {
                           const matched = jobOrders.find((o) => o.id === val);
                           if (matched) {
                             selectAndConfirmJo(matched);
                           }
                         }}
-                        className={cn(
-                          "h-[42px] w-full rounded-[12px] border border-[#D2D2D7] bg-white px-3 text-[14px] font-semibold text-[#1D1D1F] outline-none transition-all focus:border-[#0071E3] focus:ring-2 focus:ring-[#0071E3]/20 cursor-pointer",
-                          errors.jobOrder && "border-[#ff3b30]",
-                        )}
-                      >
-                        <option value="" disabled>
-                          -- Select a Job Order to log data --
-                        </option>
-                        {jobOrders.map((jo) => (
-                          <option key={jo.id} value={jo.id}>
-                            {jo.id}{jo.brand && jo.brand !== "Standard" && jo.brand !== "Standard Brand" ? ` — ${jo.brand}` : ""}
-                          </option>
-                        ))}
-                      </select>
+                        options={jobOrders.map((jo) => ({
+                          value: jo.id,
+                          label: `${jo.id}${jo.brand && jo.brand !== "Standard" && jo.brand !== "Standard Brand" ? ` — ${jo.brand}` : ""}`,
+                        }))}
+                        placeholder="Select a Job Order to log data..."
+                      />
                     )}
                     {errors.jobOrder && (
                       <p className="mt-1 text-[12px] text-[#ff3b30]">{errors.jobOrder}</p>
@@ -468,7 +459,7 @@ export function LogEntryPage() {
                           if (!hasVariants) {
                             return (
                               <div className="text-[12px] font-medium text-[#1D1D1F]">
-                                <span className="font-bold text-[#0071E3]">11kg:</span> CNF: {workOrderCnf || 0} · CF: {workOrderCf || 0} · CN: {workOrderC || 0}
+                                <span className="font-bold text-[#1D1D1F]">11kg:</span> CNF: {workOrderCnf || 0} · CF: {workOrderCf || 0} · CN: {workOrderC || 0}
                               </div>
                             );
                           }
@@ -477,17 +468,17 @@ export function LogEntryPage() {
                             <div className="space-y-1 text-[12px]">
                               {v11 && (Number(v11.cnf || 0) > 0 || Number(v11.cf || 0) > 0 || Number(v11.cn || 0) > 0) && (
                                 <div>
-                                  <span className="font-bold text-[#0071E3]">11kg:</span> CNF: {v11.cnf || 0} · CF: {v11.cf || 0} · CN: {v11.cn || 0}
+                                  <span className="font-bold text-[#1D1D1F]">11kg:</span> CNF: {v11.cnf || 0} · CF: {v11.cf || 0} · CN: {v11.cn || 0}
                                 </div>
                               )}
                               {v22 && (Number(v22.cnf || 0) > 0 || Number(v22.cf || 0) > 0 || Number(v22.cn || 0) > 0) && (
                                 <div>
-                                  <span className="font-bold text-[#0071E3]">22kg:</span> CNF: {v22.cnf || 0} · CF: {v22.cf || 0} · CN: {v22.cn || 0}
+                                  <span className="font-bold text-[#1D1D1F]">22kg:</span> CNF: {v22.cnf || 0} · CF: {v22.cf || 0} · CN: {v22.cn || 0}
                                 </div>
                               )}
                               {v50 && (Number(v50.cnf || 0) > 0 || Number(v50.cf || 0) > 0 || Number(v50.cn || 0) > 0) && (
                                 <div>
-                                  <span className="font-bold text-[#0071E3]">50kg:</span> CNF: {v50.cnf || 0} · CF: {v50.cf || 0} · CN: {v50.cn || 0}
+                                  <span className="font-bold text-[#1D1D1F]">50kg:</span> CNF: {v50.cnf || 0} · CF: {v50.cf || 0} · CN: {v50.cn || 0}
                                 </div>
                               )}
                             </div>
@@ -528,7 +519,7 @@ export function LogEntryPage() {
                       value={date}
                       onChange={(e) => setDate(e.target.value)}
                       className={cn(
-                        "h-[42px] w-full rounded-[12px] border border-[#D2D2D7] bg-white px-3 text-[14px] font-medium text-[#1D1D1F] outline-none transition-all focus:border-[#0071E3] focus:ring-2 focus:ring-[#0071E3]/20",
+                        "h-[42px] w-full rounded-[12px] border border-[#D2D2D7] bg-white px-3 text-[14px] font-medium text-[#1D1D1F] outline-none transition-all focus:border-[#1D1D1F] focus:ring-2 focus:ring-[#1D1D1F]/10",
                         errors.date && "border-[#ff3b30]",
                       )}
                     />
@@ -544,24 +535,12 @@ export function LogEntryPage() {
                     >
                       Time slot
                     </label>
-                    <select
-                      id={`${uid}-slot`}
+                    <CustomSelect
                       value={timeSlot}
-                      onChange={(e) => setTimeSlot(e.target.value as LegacyTimeSlot)}
-                      className={cn(
-                        "h-[42px] w-full rounded-[12px] border border-[#D2D2D7] bg-white px-3 text-[14px] font-medium text-[#1D1D1F] outline-none transition-all focus:border-[#0071E3] focus:ring-2 focus:ring-[#0071E3]/20",
-                        errors.timeSlot && "border-[#ff3b30]",
-                      )}
-                    >
-                      <option value="" disabled>
-                        Select a 2-hour shift slot...
-                      </option>
-                      {TIME_SLOTS.map((s) => (
-                        <option key={s} value={s}>
-                          {s}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={(val) => setTimeSlot(val as LegacyTimeSlot)}
+                      options={TIME_SLOTS.map((s) => ({ value: s, label: s }))}
+                      placeholder="Select a 2-hour shift slot..."
+                    />
                     {errors.timeSlot && (
                       <p className="mt-1 text-[12px] text-[#ff3b30]">{errors.timeSlot}</p>
                     )}
@@ -598,15 +577,15 @@ export function LogEntryPage() {
                         setErrors({});
                       }}
                       className={cn(
-                        "flex items-center gap-2.5 rounded-[12px] border px-4 py-3 text-[13px] font-bold transition-all duration-200 cursor-pointer",
+                        "flex items-center gap-2.5 rounded-[12px] border px-4 py-3 text-[13px] font-semibold transition-all duration-200 cursor-pointer",
                         isActive
-                          ? "border-[#0071E3] bg-[#0071E3] text-white shadow-[0_2px_8px_rgba(0,113,227,0.25)]"
-                          : "border-[#D2D2D7] bg-white text-[#1D1D1F] hover:border-[#0071E3]/40 hover:bg-[#F5F5F7]",
+                          ? "border-[#1D1D1F] bg-[#1D1D1F] text-white shadow-xs"
+                          : "border-[#E5E5EA] bg-white text-[#1D1D1F] hover:border-[#D2D2D7] hover:bg-[#F5F5F7]",
                       )}
                     >
                       <Icon
                         className={cn("h-4 w-4 shrink-0", isActive ? "text-white" : "text-[#6E6E73]")}
-                        strokeWidth={isActive ? 2.2 : 1.75}
+                        strokeWidth={isActive ? 2 : 1.75}
                       />
                       <span>{dept.label}</span>
                     </button>
@@ -644,12 +623,12 @@ export function LogEntryPage() {
                           key={row.subProcess}
                           className={cn(
                             "transition-colors",
-                            isFilled ? "bg-[#0071E3]/5" : "hover:bg-[#F5F5F7]/40",
+                            isFilled ? "bg-[#F5F5F7]" : "hover:bg-[#F5F5F7]/40",
                           )}
                         >
                           <td className="px-4 py-3 font-semibold text-[#1D1D1F]">
                             <div className="flex items-center gap-2">
-                              <span className="h-2 w-2 rounded-full bg-[#0071E3]" />
+                              <span className="h-2 w-2 rounded-full bg-[#1D1D1F]" />
                               <span>{row.subProcess}</span>
                               {row.subProcess === "Good" && (
                                 <span className="rounded-full bg-[#F5F5F7] px-2 py-0.5 text-[10px] font-bold text-[#6E6E73] border border-[#D2D2D7]">
@@ -678,7 +657,7 @@ export function LogEntryPage() {
                                 updateRow(index, "output", e.target.value.replace(/\D/g, ""))
                               }
                               placeholder="0"
-                              className="h-[38px] w-24 rounded-[10px] border border-[#D2D2D7] bg-white px-3 text-center text-[14px] font-bold text-[#1D1D1F] outline-none focus:border-[#0071E3] focus:ring-2 focus:ring-[#0071E3]/20"
+                              className="h-[38px] w-24 rounded-[10px] border border-[#D2D2D7] bg-white px-3 text-center text-[14px] font-bold text-[#1D1D1F] outline-none focus:border-[#1D1D1F] focus:ring-2 focus:ring-[#1D1D1F]/10"
                             />
                           </td>
                           <td className="px-4 py-2">
@@ -687,7 +666,7 @@ export function LogEntryPage() {
                               value={row.personnel}
                               onChange={(e) => updateRow(index, "personnel", e.target.value)}
                               placeholder="e.g. J. Dela Cruz"
-                              className="h-[38px] w-full max-w-[240px] rounded-[10px] border border-[#D2D2D7] bg-white px-3 text-[13px] font-medium text-[#1D1D1F] outline-none focus:border-[#0071E3] focus:ring-2 focus:ring-[#0071E3]/20"
+                              className="h-[38px] w-full max-w-[240px] rounded-[10px] border border-[#D2D2D7] bg-white px-3 text-[13px] font-medium text-[#1D1D1F] outline-none focus:border-[#1D1D1F] focus:ring-2 focus:ring-[#1D1D1F]/10"
                             />
                           </td>
                         </tr>
@@ -708,7 +687,7 @@ export function LogEntryPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center gap-2 rounded-[12px] bg-[#0071E3] px-6 py-3 text-[14px] font-semibold text-white shadow-[0_4px_16px_rgba(0,113,227,0.25)] transition hover:bg-[#005bb5] disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-[12px] bg-[#1D1D1F] px-6 py-3 text-[14px] font-semibold text-white shadow-xs transition hover:bg-black disabled:opacity-50"
             >
               {submitting ? (
                 <>
