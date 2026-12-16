@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { PageShell, Panel } from "@/components/app/page-shell";
 import type { JobOrder } from "@/types/jobOrder";
+import type { Backjob, BackjobStatus } from "@/types/backjob";
 import {
   createBackjob,
   getAllBackjobs,
@@ -443,7 +444,7 @@ export function BackjobPage() {
               </div>
 
               {/* JO# & Brand Name (Auto-filled) */}
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[12px] font-semibold uppercase tracking-[0.05em] text-[#6E6E73]">
                     JO#
@@ -474,8 +475,8 @@ export function BackjobPage() {
               </div>
 
               {/* Reworks to perform _____ & QTY ___ */}
-              <div className="grid grid-cols-3 gap-3">
-                <div className="col-span-2">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="sm:col-span-2">
                   <label className="block text-[12px] font-semibold uppercase tracking-[0.05em] text-[#6E6E73]">
                     Reworks to Perform *
                   </label>
@@ -569,7 +570,7 @@ export function BackjobPage() {
                 </div>
               )}
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {/* Status Dropdown */}
                 <div>
                   <label className="block text-[12px] font-semibold uppercase tracking-[0.05em] text-[#6E6E73]">
@@ -617,8 +618,8 @@ export function BackjobPage() {
               </div>
 
               {/* Reworks to perform & QTY */}
-              <div className="grid grid-cols-3 gap-3">
-                <div className="col-span-2">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="sm:col-span-2">
                   <label className="block text-[12px] font-semibold uppercase tracking-[0.05em] text-[#6E6E73]">
                     Reworks to Perform *
                   </label>

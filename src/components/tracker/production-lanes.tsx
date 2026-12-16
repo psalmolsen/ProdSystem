@@ -46,13 +46,13 @@ function FlowNode({
       aria-pressed={selected}
       title={`${label} \u00b7 ${total} cyl`}
       className={cn(
-        "relative flex min-h-[72px] min-w-0 flex-1 flex-col justify-between gap-1 overflow-hidden rounded-[10px] border border-[#E5E5EA] bg-[#FBFBFC] px-2.5 py-2 text-left shadow-[0_2px_6px_rgba(0,0,0,0.02)] transition-all duration-200 hover:-translate-y-px hover:border-[#D2D2D7] hover:shadow-[0_4px_12px_rgba(0,0,0,0.06)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F] focus-visible:ring-offset-1",
+        "relative flex min-h-[72px] min-w-[115px] sm:min-w-0 flex-1 flex-col justify-between gap-1 overflow-hidden rounded-[10px] border border-[#E5E5EA] bg-[#FBFBFC] px-2.5 py-2 text-left shadow-[0_2px_6px_rgba(0,0,0,0.02)] transition-all duration-200 hover:-translate-y-px hover:border-[#D2D2D7] hover:shadow-[0_4px_12px_rgba(0,0,0,0.06)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F] focus-visible:ring-offset-1",
         selected && "border-[#1D1D1F] bg-white ring-2 ring-[#1D1D1F]/20 shadow-sm",
         bottleneck && !selected && "trace-overload",
       )}
     >
-      <span className="flex min-w-0 items-start justify-between gap-0.5">
-        <span className="min-w-0 text-[10px] sm:text-[11px] font-semibold leading-tight text-[#1D1D1F] break-words line-clamp-2">
+      <span className="flex min-w-0 items-start justify-between gap-1">
+        <span className="min-w-0 text-[11px] font-semibold leading-tight text-[#1D1D1F]">
           {label}
         </span>
         {bottleneck && (
@@ -188,7 +188,7 @@ function StationRow({
 
   return (
     <div>
-      <div className="mb-2 flex items-center justify-center gap-1.5">
+      <div className="mb-2 flex items-center justify-start sm:justify-center gap-1.5 px-1">
         <h3 className="text-[12px] font-bold tracking-tight text-[#1D1D1F] uppercase">
           {STATION_LABELS[station.id] || station.id}
         </h3>
@@ -257,7 +257,7 @@ export function ProductionLanes({
 
   return (
     <div className="w-full overflow-x-auto pb-2 scrollbar-thin">
-      <div className="min-w-[620px] lg:min-w-0 w-full px-1 sm:px-2">
+      <div className="min-w-[680px] lg:min-w-0 w-full px-1 sm:px-2">
         <div className="space-y-2.5">
           {STATIONS.map((station, i) => (
             <StationRow

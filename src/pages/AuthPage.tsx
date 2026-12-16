@@ -73,7 +73,7 @@ export function AuthPage() {
                 CCB Management System
               </h1>
               <p className="text-[12px] font-medium text-[#A1A1A6]">
-                Centralized Cylinder Bottling
+                Cylinder Care Business
               </p>
             </div>
           </div>

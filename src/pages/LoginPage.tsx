@@ -69,7 +69,7 @@ export function LoginPage() {
                 CCB Management System
               </h1>
               <p className="text-[12px] font-medium text-[#A1A1A6]">
-                Centralized Cylinder Bottling
+                Cylinder Care Business
               </p>
             </div>
           </div>
@@ -97,7 +97,7 @@ export function LoginPage() {
         </div>
 
         <div className="relative z-10 text-[11px] text-[#A1A1A6]">
-          © {new Date().getFullYear()} Centralized Cylinder Bottling. All rights reserved.
+          © {new Date().getFullYear()} Cylinder Care Business. All rights reserved.
         </div>
       </div>
 

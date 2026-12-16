@@ -9,7 +9,7 @@ import type { Bottleneck } from "@/types/tracker";
 import type { JobOrder } from "@/types/jobOrder";
 import { createJobOrder, getAllJobOrders } from "@/services/firestore/jobOrderService";
 import { getJobOrderProductionStepTotals } from "@/services/firestore/productionService";
-import { todayIsoDate } from "@/utils/date";
+import { todayIsoDate, addDaysToIsoDate } from "@/utils/date";
 import { cn } from "@/lib/utils";
 import { CustomSelect } from "@/components/ui/custom-select";
 
@@ -72,15 +72,11 @@ export function Dashboard() {
 
   // Date Prev / Next helpers
   const handlePrevDate = () => {
-    const d = new Date(filterDate);
-    d.setDate(d.getDate() - 1);
-    setFilterDate(d.toISOString().slice(0, 10));
+    setFilterDate(addDaysToIsoDate(filterDate, -1));
   };
 
   const handleNextDate = () => {
-    const d = new Date(filterDate);
-    d.setDate(d.getDate() + 1);
-    setFilterDate(d.toISOString().slice(0, 10));
+    setFilterDate(addDaysToIsoDate(filterDate, 1));
   };
 
   // 1. Fetch Job Orders list from Firestore
@@ -250,14 +246,14 @@ export function Dashboard() {
             </div>
           )}
 
-          <section className="w-full rounded-[16px] border border-[#D2D2D7] bg-white shadow-[0_4px_24px_rgba(0,0,0,0.06)]">
-            <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[#D2D2D7] px-6 py-4">
+          <section className="w-full rounded-[16px] border border-[#D2D2D7] bg-white shadow-[0_4px_24px_rgba(0,0,0,0.06)] overflow-hidden">
+            <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D2D2D7] px-3.5 py-3 sm:px-6 sm:py-4">
               {/* Left Title */}
               <div>
-                <h2 className="text-[24px] font-black tracking-tight text-[#1D1D1F] flex items-center gap-2.5">
+                <h2 className="text-[20px] sm:text-[24px] font-black tracking-tight text-[#1D1D1F] flex items-center gap-2">
                   <span>JO # {selectedJobOrder ? selectedJobOrder.id.replace(/^JO-/, "") : "___"}</span>
                   {selectedJobOrder && (
-                    <span className="rounded-full bg-[#F5F5F7] border border-[#E5E5EA] px-3 py-0.5 text-[12px] font-semibold text-[#1D1D1F]">
+                    <span className="rounded-full bg-[#F5F5F7] border border-[#E5E5EA] px-2.5 py-0.5 text-[11px] sm:text-[12px] font-semibold text-[#1D1D1F]">
                       {selectedJobOrder.cylinderSize || "11 kg"}
                     </span>
                   )}
@@ -265,9 +261,9 @@ export function Dashboard() {
               </div>
 
               {/* Right Header Filter Toolbar: < Date > & Shift Dropdown */}
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3 w-full sm:w-auto">
                 {/* Date Navigator Controls: < date > */}
-                <div className="flex items-center gap-1 rounded-[12px] border border-[#D2D2D7] bg-[#F5F5F7] p-1">
+                <div className="flex items-center gap-1 rounded-[12px] border border-[#D2D2D7] bg-[#F5F5F7] p-1 flex-1 sm:flex-initial justify-between sm:justify-start">
                   <button
                     type="button"
                     onClick={handlePrevDate}
@@ -281,7 +277,7 @@ export function Dashboard() {
                     type="date"
                     value={filterDate}
                     onChange={(e) => setFilterDate(e.target.value)}
-                    className="h-8 border-0 bg-transparent px-2 text-[13px] font-semibold text-[#1D1D1F] outline-none cursor-pointer"
+                    className="h-8 border-0 bg-transparent px-1 text-[12px] sm:text-[13px] font-semibold text-[#1D1D1F] outline-none cursor-pointer text-center"
                   />
 
                   <button
@@ -299,12 +295,12 @@ export function Dashboard() {
                   value={filterSlot}
                   onChange={(val) => setFilterSlot(val)}
                   options={SHIFT_OPTIONS}
-                  className="w-48"
+                  className="w-full sm:w-48"
                 />
               </div>
             </header>
 
-            <div className="px-6 py-8">
+            <div className="px-2 py-4 sm:px-6 sm:py-8">
               {selectedJobOrder ? (
                 <ProductionLanes
                   totals={totals}

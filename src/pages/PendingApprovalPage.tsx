@@ -47,7 +47,7 @@ export function PendingApprovalPage() {
         </div>
 
         <div className="relative z-10 text-[11px] text-[#A1A1A6]">
-          © {new Date().getFullYear()} Centralized Cylinder Bottling. All rights reserved.
+          © {new Date().getFullYear()} Cylinder Care Business. All rights reserved.
         </div>
       </div>
 
