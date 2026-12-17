@@ -32,6 +32,10 @@ export interface ProductionDayDocument extends FullProductionMatrix {
   isCompleted: boolean;
   isLocked: boolean;
   summary: ProductionSummary;
+  personnelOutput?: Record<
+    DepartmentName,
+    Record<string, Record<TimeSlot, Array<{ operatorName: string; value: number }>>>
+  >;
 }
 
 export interface UpdateProductionValueParams {
@@ -42,4 +46,15 @@ export interface UpdateProductionValueParams {
   timeSlot: TimeSlot;
   value: number;
   operatorName?: string;
+}
+
+export interface ProductionEntry {
+  id: string;
+  jobOrderId: string;
+  dateStr: string;
+  department: DepartmentName;
+  processName: string;
+  timeSlot: TimeSlot;
+  value: number;
+  operatorName: string;
 }

@@ -7,8 +7,9 @@ import { NewJobOrderForm } from "@/components/tracker/new-job-order-form";
 import { FLAT_STEPS } from "@/config/stations";
 import type { Bottleneck } from "@/types/tracker";
 import type { JobOrder } from "@/types/jobOrder";
+import type { ProductionEntry } from "@/types/production";
 import { createJobOrder, getAllJobOrders } from "@/services/firestore/jobOrderService";
-import { getJobOrderProductionStepTotals } from "@/services/firestore/productionService";
+import { getJobOrderProductionStepTotals, getProductionEntriesForStep } from "@/services/firestore/productionService";
 import { todayIsoDate, addDaysToIsoDate } from "@/utils/date";
 import { cn } from "@/lib/utils";
 import { CustomSelect } from "@/components/ui/custom-select";
@@ -44,6 +45,8 @@ export function Dashboard() {
   const [filterSlot, setFilterSlot] = useState<string>("6-8");
 
   const [selectedStep, setSelectedStep] = useState<StepSelection | null>(null);
+  const [stepEntries, setStepEntries] = useState<ProductionEntry[]>([]);
+  const [loadingStepEntries, setLoadingStepEntries] = useState(false);
   const [showNewOrder, setShowNewOrder] = useState(false);
 
   // Log Entry Confirmation Modal State
@@ -122,6 +125,45 @@ export function Dashboard() {
   useEffect(() => {
     loadStepTotals();
   }, [loadStepTotals]);
+
+  useEffect(() => {
+    if (!selectedJobOrderId || !selectedStep || filterDate === "All") {
+      setStepEntries([]);
+      setLoadingStepEntries(false);
+      return;
+    }
+
+    let cancelled = false;
+    setLoadingStepEntries(true);
+    const processName =
+      selectedStep.station === "CTC1" && selectedStep.subProcess === "Sorting/Cleaning Valve"
+        ? "Sorting"
+        : selectedStep.station === "Cosmetics" && selectedStep.subProcess === "Tacking/Weighing"
+          ? "Tacking / Weighing"
+          : selectedStep.station === "Cosmetics" && selectedStep.subProcess === "TW/Warning/RQ"
+            ? "TW / Warning / RQ"
+            : selectedStep.subProcess;
+
+    getProductionEntriesForStep({
+      jobOrderId: selectedJobOrderId,
+      dateStr: filterDate,
+      department: selectedStep.station,
+      processName,
+      timeSlot: filterSlot,
+    })
+      .then((entries) => {
+        if (!cancelled) setStepEntries(entries);
+      })
+      .catch((error) => {
+        console.error("Failed to load personnel output for production step:", error);
+        if (!cancelled) setStepEntries([]);
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingStepEntries(false);
+      });
+
+    return () => { cancelled = true; };
+  }, [selectedJobOrderId, selectedStep, filterDate, filterSlot]);
 
   const selectedJobOrder = useMemo(
     () => jobOrders.find((order) => order.id === selectedJobOrderId) ?? null,
@@ -302,13 +344,18 @@ export function Dashboard() {
 
             <div className="px-2 py-4 sm:px-6 sm:py-8">
               {selectedJobOrder ? (
-                <ProductionLanes
-                  totals={totals}
-                  goodTotals={totals}
-                  overload={overload}
-                  selected={selectedStep}
-                  onSelectStep={toggleStep}
-                />
+                <>
+                  <p className="mb-3 px-1 text-[12px] text-[#6E6E73]">
+                    Click a process to see who logged its output.
+                  </p>
+                  <ProductionLanes
+                    totals={totals}
+                    goodTotals={totals}
+                    overload={overload}
+                    selected={selectedStep}
+                    onSelectStep={toggleStep}
+                  />
+                </>
               ) : (
                 <div className="grid min-h-[280px] place-items-center px-6 py-10 text-center">
                   <div className="max-w-sm">
@@ -334,6 +381,83 @@ export function Dashboard() {
                 </div>
               )}
             </div>
+
+            {selectedStep && selectedJobOrder && (
+              <div
+                className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4"
+                onClick={() => setSelectedStep(null)}
+              >
+                <section
+                  role="dialog"
+                  aria-modal="true"
+                  aria-live="polite"
+                  aria-label={`${selectedStep.subProcess} personnel output details`}
+                  className="max-h-[85vh] w-full max-w-xl overflow-y-auto rounded-[14px] border border-[#D2D2D7] bg-[#FBFBFC] p-4 shadow-2xl sm:p-5"
+                  onClick={(event) => event.stopPropagation()}
+                >
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#6E6E73]">
+                      {selectedStep.station} · {selectedStep.subProcess}
+                    </p>
+                    <h3 className="mt-1 text-[17px] font-bold text-[#1D1D1F]">Personnel output</h3>
+                    <p className="mt-1 text-[12px] text-[#6E6E73]">
+                      {selectedJobOrder.id} · {filterDate} · {SHIFT_OPTIONS.find((slot) => slot.value === filterSlot)?.label ?? "All shifts"}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedStep(null)}
+                    aria-label="Close process details"
+                    className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-[#6E6E73] hover:bg-white hover:text-[#1D1D1F]"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+
+                <div className="mt-4 rounded-[10px] border border-[#E5E5EA] bg-white">
+                  {loadingStepEntries ? (
+                    <p className="p-4 text-[13px] text-[#6E6E73]">Loading personnel entries…</p>
+                  ) : stepEntries.length > 0 ? (
+                    <>
+                      <div className="flex items-center justify-between border-b border-[#E5E5EA] px-4 py-3">
+                        <span className="text-[12px] font-semibold text-[#6E6E73]">Process total for this shift</span>
+                        <span className="text-[16px] font-bold tabular text-[#1D1D1F]">
+                          {totals[selectedStep.key] ?? 0} cylinders
+                        </span>
+                      </div>
+                      <ul className="divide-y divide-[#E5E5EA]">
+                        {stepEntries.map((entry) => (
+                          <li key={entry.id} className="flex items-center justify-between gap-3 px-4 py-3">
+                            <span className="min-w-0 truncate text-[13px] font-medium text-[#1D1D1F]">
+                              {entry.operatorName || "Unnamed operator"}
+                            </span>
+                            <span className="shrink-0 rounded-full bg-[#F5F5F7] px-3 py-1 text-[12px] font-bold tabular text-[#1D1D1F]">
+                              {entry.value} cylinders
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                      {stepEntries.reduce((sum, entry) => sum + Number(entry.value || 0), 0) < (totals[selectedStep.key] ?? 0) && (
+                        <p className="border-t border-[#E5E5EA] px-4 py-3 text-[12px] leading-relaxed text-[#6E6E73]">
+                          Some older output has no personnel details. The list above shows entries saved with names.
+                        </p>
+                      )}
+                    </>
+                  ) : (
+                    <div className="px-4 py-4">
+                      <p className="text-[13px] font-semibold text-[#1D1D1F]">No personnel entries for this shift.</p>
+                      {(totals[selectedStep.key] ?? 0) > 0 && (
+                        <p className="mt-1 text-[12px] leading-relaxed text-[#6E6E73]">
+                          This process has existing production output, but its older records do not include a personnel breakdown.
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
+                </section>
+              </div>
+            )}
           </section>
         </div>
 

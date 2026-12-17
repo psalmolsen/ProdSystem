@@ -11,6 +11,7 @@ import {
   Layers,
   RefreshCw,
   AlertCircle,
+  X,
 } from "lucide-react";
 import { PageShell, Panel } from "@/components/app/page-shell";
 import { STATIONS, TIME_SLOTS } from "@/config/stations";
@@ -123,11 +124,29 @@ function mapSubProcessToEngine(dept: StationId, subProc: string): string {
 }
 
 // ── Types ──────────────────────────────────────────────────────────────────────
+interface PersonnelRow {
+  id: string;
+  name: string;
+  output: string;
+}
+
 interface ProcessRow {
   subProcess: string;
-  output: string;
-  personnel: string;
+  personnel: PersonnelRow[];
 }
+
+interface FilledProcessEntry {
+  subProcess: string;
+  personnelName: string;
+  output: string;
+}
+
+let personnelRowId = 0;
+const createPersonnelRow = (): PersonnelRow => ({
+  id: `person-${personnelRowId++}`,
+  name: "",
+  output: "",
+});
 
 interface FormErrors {
   jobOrder?: string;
@@ -245,8 +264,7 @@ export function LogEntryPage() {
       const subProcs = tab.id === "Others" ? ["Buffer", "Reject"] : (station?.subProcesses || []);
       initial[tab.id] = subProcs.map((sp) => ({
         subProcess: sp,
-        output: "",
-        personnel: "",
+        personnel: [createPersonnelRow()],
       }));
     }
     return initial as Record<StationId, ProcessRow[]>;
@@ -254,29 +272,44 @@ export function LogEntryPage() {
 
   const rows = allDeptRows[activeDeptId] || [];
 
-  const isRowFilled = (r: ProcessRow) => {
-    const out = Number(r.output.trim());
-    return r.output.trim() !== "" && out > 0;
-  };
+  const isPersonFilled = (person: PersonnelRow) =>
+    person.output.trim() !== "" && Number(person.output) > 0;
 
   const totalFilledCount = useMemo(() => {
-    let count = 0;
-    for (const tab of DEPT_TABS) {
-      const deptRows = allDeptRows[tab.id] || [];
-      count += deptRows.filter(isRowFilled).length;
-    }
-    return count;
+    return DEPT_TABS.reduce((count, tab) =>
+      count + (allDeptRows[tab.id] || []).reduce(
+        (deptCount, row) => deptCount + row.personnel.filter(isPersonFilled).length,
+        0,
+      ), 0);
   }, [allDeptRows]);
 
-  const updateRow = (
-    index: number,
-    field: keyof Omit<ProcessRow, "subProcess">,
-    value: string,
-  ) => {
+  const updatePerson = (rowIndex: number, personId: string, field: keyof Omit<PersonnelRow, "id">, value: string) => {
     setAllDeptRows((prev) => ({
       ...prev,
       [activeDeptId]: prev[activeDeptId].map((row, i) =>
-        i === index ? { ...row, [field]: value } : row,
+        i === rowIndex
+          ? { ...row, personnel: row.personnel.map((person) => person.id === personId ? { ...person, [field]: value } : person) }
+          : row,
+      ),
+    }));
+  };
+
+  const addPerson = (rowIndex: number) => {
+    setAllDeptRows((prev) => ({
+      ...prev,
+      [activeDeptId]: prev[activeDeptId].map((row, i) =>
+        i === rowIndex ? { ...row, personnel: [...row.personnel, createPersonnelRow()] } : row,
+      ),
+    }));
+  };
+
+  const removePerson = (rowIndex: number, personId: string) => {
+    setAllDeptRows((prev) => ({
+      ...prev,
+      [activeDeptId]: prev[activeDeptId].map((row, i) =>
+        i === rowIndex && row.personnel.length > 1
+          ? { ...row, personnel: row.personnel.filter((person) => person.id !== personId) }
+          : row,
       ),
     }));
   };
@@ -302,17 +335,27 @@ export function LogEntryPage() {
 
     // Gather filled rows across ALL departments
     let totalFilled = 0;
-    const filledByDept: Record<StationId, ProcessRow[]> = {} as Record<StationId, ProcessRow[]>;
+    const filledByDept: Record<StationId, FilledProcessEntry[]> = {} as Record<StationId, FilledProcessEntry[]>;
 
     for (const tab of DEPT_TABS) {
       const deptRows = allDeptRows[tab.id] || [];
-      const filled = deptRows.filter(isRowFilled);
+      const filled = deptRows.flatMap((row) => row.personnel
+        .filter(isPersonFilled)
+        .map((person) => ({
+          subProcess: row.subProcess,
+          personnelName: person.name.trim(),
+          output: person.output,
+        })));
       filledByDept[tab.id] = filled;
       totalFilled += filled.length;
     }
 
     if (totalFilled === 0) {
       next.rows = "Enter at least one output count in any department.";
+    } else if (DEPT_TABS.some((tab) =>
+      (filledByDept[tab.id] || []).some((entry) => !entry.personnelName),
+    )) {
+      next.rows = "Enter a name for every person with an output count.";
     }
 
     setErrors(next);
@@ -336,10 +379,10 @@ export function LogEntryPage() {
       const engineTimeSlot = mapTimeSlotToEngine(timeSlot as LegacyTimeSlot);
 
       for (const tab of DEPT_TABS) {
-        const filled = filledByDept[tab.id] || [];
-        for (const row of filled) {
-          const parsedOut = Math.max(0, Math.round(Number(row.output) || 0));
-          const mappedProcess = mapSubProcessToEngine(tab.id, row.subProcess);
+        const filledEntries = filledByDept[tab.id] || [];
+        for (const entry of filledEntries) {
+          const parsedOut = Math.max(0, Math.round(Number(entry.output) || 0));
+          const mappedProcess = mapSubProcessToEngine(tab.id, entry.subProcess);
 
           await updateProductionValue({
             jobOrderId: targetJoId,
@@ -348,7 +391,7 @@ export function LogEntryPage() {
             processName: mappedProcess,
             timeSlot: engineTimeSlot,
             value: parsedOut,
-            operatorName: row.personnel.trim() || "Operator",
+            operatorName: entry.personnelName,
           });
         }
       }
@@ -358,13 +401,16 @@ export function LogEntryPage() {
         const updated = { ...prev };
         for (const station of STATIONS) {
           if (updated[station.id]) {
-            updated[station.id] = updated[station.id].map((r) => ({ ...r, output: "" }));
+            updated[station.id] = updated[station.id].map((row) => ({
+              ...row,
+              personnel: row.personnel.map((person) => ({ ...person, output: "" })),
+            }));
           }
         }
         return updated;
       });
 
-      setSavedMessage(`Saved ${totalFilled} process entries to Cloud Firestore successfully!`);
+      setSavedMessage(`Saved ${totalFilled} personnel output ${totalFilled === 1 ? "entry" : "entries"} successfully!`);
     } catch (err) {
       console.error("Failed to save entries to Firestore:", err);
       const msg = (err as Error).message;
@@ -599,6 +645,9 @@ export function LogEntryPage() {
               <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.08em] text-[#6E6E73]">
                 Process Log Entries ({activeDept.label})
               </p>
+              <p className="mb-3 text-[12px] text-[#6E6E73]">
+                Add one person and their output count for each worker on a process.
+              </p>
 
               {errors.rows && (
                 <div className="mb-4 rounded-[12px] border border-[#FFD0D0] bg-[#FFF2F2] p-3.5 text-[13px] text-[#DC2626]">
@@ -611,13 +660,12 @@ export function LogEntryPage() {
                   <thead>
                     <tr className="border-b border-[#D2D2D7] bg-[#F5F5F7]/80 text-[11px] font-bold uppercase tracking-[0.05em] text-[#6E6E73]">
                       <th className="px-4 py-3 min-w-[220px]">Sub-Process</th>
-                      <th className="px-4 py-3 min-w-[120px]">Output Count</th>
-                      <th className="px-4 py-3 min-w-[180px]">Personnel Name</th>
+                      <th className="px-4 py-3 min-w-[360px]">Personnel and output <span className="text-red-600">*</span></th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#D2D2D7]">
                     {rows.map((row, index) => {
-                      const isFilled = row.output.trim() !== "" && Number(row.output) > 0;
+                      const isFilled = row.personnel.some(isPersonFilled);
                       return (
                         <tr
                           key={row.subProcess}
@@ -648,26 +696,52 @@ export function LogEntryPage() {
                             </div>
                           </td>
                           <td className="px-4 py-2">
-                            <input
-                              type="text"
-                              inputMode="numeric"
-                              pattern="[0-9]*"
-                              value={row.output}
-                              onChange={(e) =>
-                                updateRow(index, "output", e.target.value.replace(/\D/g, ""))
-                              }
-                              placeholder="0"
-                              className="h-[38px] w-24 rounded-[10px] border border-[#D2D2D7] bg-white px-3 text-center text-[14px] font-bold text-[#1D1D1F] outline-none focus:border-[#1D1D1F] focus:ring-2 focus:ring-[#1D1D1F]/10"
-                            />
-                          </td>
-                          <td className="px-4 py-2">
-                            <input
-                              type="text"
-                              value={row.personnel}
-                              onChange={(e) => updateRow(index, "personnel", e.target.value)}
-                              placeholder="e.g. J. Dela Cruz"
-                              className="h-[38px] w-full max-w-[240px] rounded-[10px] border border-[#D2D2D7] bg-white px-3 text-[13px] font-medium text-[#1D1D1F] outline-none focus:border-[#1D1D1F] focus:ring-2 focus:ring-[#1D1D1F]/10"
-                            />
+                            <div className="space-y-2">
+                              {row.personnel.map((person, personIndex) => (
+                                <div key={person.id} className="flex min-w-[340px] items-center gap-2">
+                                  <span className="w-[62px] shrink-0 text-[11px] font-semibold text-[#6E6E73]">
+                                    Person {personIndex + 1}
+                                  </span>
+                                  <input
+                                    type="text"
+                                    value={person.name}
+                                    onChange={(e) => updatePerson(index, person.id, "name", e.target.value)}
+                                    aria-label={`${row.subProcess} person ${personIndex + 1} name`}
+                                    placeholder="Name"
+                                    className="h-[38px] min-w-0 flex-1 rounded-[10px] border border-[#D2D2D7] bg-white px-3 text-[13px] font-medium text-[#1D1D1F] outline-none focus:border-[#1D1D1F] focus:ring-2 focus:ring-[#1D1D1F]/10"
+                                  />
+                                  <input
+                                    type="text"
+                                    inputMode="numeric"
+                                    pattern="[0-9]*"
+                                    value={person.output}
+                                    onChange={(e) => updatePerson(index, person.id, "output", e.target.value.replace(/\D/g, ""))}
+                                    aria-label={`${row.subProcess} person ${personIndex + 1} cylinder output`}
+                                    placeholder="Cyl."
+                                    className="h-[38px] w-[76px] shrink-0 rounded-[10px] border border-[#D2D2D7] bg-white px-2 text-center text-[13px] font-bold text-[#1D1D1F] outline-none focus:border-[#1D1D1F] focus:ring-2 focus:ring-[#1D1D1F]/10"
+                                  />
+                                  {row.personnel.length > 1 && (
+                                    <button
+                                      type="button"
+                                      onClick={() => removePerson(index, person.id)}
+                                      aria-label={`Remove person ${personIndex + 1} from ${row.subProcess}`}
+                                      title="Remove person"
+                                      className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[#6E6E73] hover:bg-red-50 hover:text-red-600"
+                                    >
+                                      <X className="h-4 w-4" />
+                                    </button>
+                                  )}
+                                </div>
+                              ))}
+                              <button
+                                type="button"
+                                onClick={() => addPerson(index)}
+                                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[12px] font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+                              >
+                                <Plus className="h-3.5 w-3.5" />
+                                Add person
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       );
@@ -680,8 +754,8 @@ export function LogEntryPage() {
 
           <div className="mt-5 flex items-center justify-between pt-2 border-t border-[#D2D2D7]">
             <p className="text-[13px] text-[#6E6E73]">
-              Filled entries to save:{" "}
-              <strong className="text-[#1D1D1F]">{totalFilledCount} process(es)</strong>
+              Personnel entries to save:{" "}
+              <strong className="text-[#1D1D1F]">{totalFilledCount}</strong>
             </p>
 
             <button

@@ -2,8 +2,8 @@ import {
   collection,
   getDoc,
   getDocs,
+  runTransaction,
   setDoc,
-  updateDoc,
   serverTimestamp,
 } from "firebase/firestore";
 import { db } from "@/firebase/firebase";
@@ -21,6 +21,7 @@ import { PROCESSES_BY_DEPARTMENT } from "@/constants/processes";
 import type { TimeSlot } from "@/constants/timeSlots";
 import type {
   ProductionDayDocument,
+  ProductionEntry,
   ProductionSummary,
   UpdateProductionValueParams,
 } from "@/types/production";
@@ -191,8 +192,42 @@ export async function getJobOrderProductionStepTotals(
   return totals;
 }
 
+/** Returns the saved personnel output totals for one process and shift. */
+export async function getProductionEntriesForStep(params: {
+  jobOrderId: string;
+  dateStr: string;
+  department: DepartmentName;
+  processName: string;
+  timeSlot: string;
+}): Promise<ProductionEntry[]> {
+  const { jobOrderId, dateStr, department, processName, timeSlot } = params;
+  if (!dateStr || dateStr === "All") return [];
+
+  const snap = await getDoc(getProductionDocRef(jobOrderId, dateStr));
+  if (!snap.exists()) return [];
+
+  const raw = snap.data();
+  const byProcess = raw.personnelOutput?.[department]?.[processName] ?? {};
+  const slots: Array<[string, Array<{ operatorName: string; value: number }>]> =
+    timeSlot === "All"
+      ? Object.entries(byProcess) as Array<[string, Array<{ operatorName: string; value: number }>]>
+      : [[timeSlot, byProcess[timeSlot] || []]];
+  return slots.flatMap(([slot, entries]) =>
+    entries.map((entry, index) => ({
+      id: `${department}-${processName}-${slot}-${entry.operatorName}-${index}`,
+      jobOrderId,
+      dateStr,
+      department,
+      processName,
+      timeSlot: slot as TimeSlot,
+      operatorName: entry.operatorName,
+      value: entry.value,
+    })),
+  );
+}
+
 /**
- * Updates a single time slot value using Firestore dot-notation paths.
+ * Adds a production submission to its time slot and personnel total atomically.
  * Validates inputs and updates summary metrics via Production Engine.
  */
 export async function updateProductionValue(
@@ -206,35 +241,68 @@ export async function updateProductionValue(
   validateTimeSlot(timeSlot);
   validateProductionValue(value);
 
-  // 2. Ensure document exists lazily
-  const currentDoc = await getOrCreateProductionDay(jobOrderId, dateStr, operatorName);
-
-  // 3. Check editability business rule
-  if (!canEditProduction(currentDoc)) {
-    throw new Error(`Production day document for date ${dateStr} is locked or completed.`);
-  }
-
-  // 4. Calculate updated summary via Engine
-  const updatedMatrix = { ...currentDoc };
-  const deptObj = { ...updatedMatrix[department as DepartmentName] };
-  const procObj = { ...deptObj[processName], [timeSlot]: value };
-  deptObj[processName] = procObj;
-  updatedMatrix[department as DepartmentName] = deptObj;
-
-  const updatedSummary = recalculateSummary(
-    updatedMatrix,
-    department as DepartmentName,
-    processName,
-    timeSlot as TimeSlot,
-    new Date().toISOString(),
-  );
-
   const docRef = getProductionDocRef(jobOrderId, dateStr);
 
-  await updateDoc(docRef, {
-    [department]: deptObj,
-    updatedAt: serverTimestamp(),
-    lastUpdatedBy: operatorName,
-    summary: updatedSummary,
+  await runTransaction(db, async (transaction) => {
+    const snap = await transaction.get(docRef);
+    const template = createProductionTemplate();
+    const current = snap.exists()
+      ? snap.data() as Record<string, any>
+      : {
+          ...template,
+          date: dateStr,
+          jobOrderId,
+          createdAt: serverTimestamp(),
+          isCompleted: false,
+          isLocked: false,
+        };
+
+    if (!canEditProduction(current as ProductionDayDocument)) {
+      throw new Error(`Production day document for date ${dateStr} is locked or completed.`);
+    }
+
+    const deptObj = { ...((current[department] as Record<string, Record<string, number>>) || {}) };
+    const slotValues = { ...(deptObj[processName] || {}) };
+    const nextValue = (Number(slotValues[timeSlot]) || 0) + value;
+    slotValues[timeSlot] = nextValue;
+    deptObj[processName] = slotValues;
+
+    const personnelOutput = { ...(current.personnelOutput || {}) };
+    const personnelByDepartment = { ...(personnelOutput[department] || {}) };
+    const personnelByProcess = { ...(personnelByDepartment[processName] || {}) };
+    const slotEntries = [...(personnelByProcess[timeSlot] || [])] as Array<{ operatorName: string; value: number }>;
+    const normalizedName = operatorName.trim() || "Operator";
+    const existingPerson = slotEntries.find((entry) => entry.operatorName === normalizedName);
+    if (existingPerson) {
+      existingPerson.value += value;
+    } else {
+      slotEntries.push({ operatorName: normalizedName, value });
+    }
+    personnelByProcess[timeSlot] = slotEntries;
+    personnelByDepartment[processName] = personnelByProcess;
+    personnelOutput[department] = personnelByDepartment;
+
+    const updatedMatrix = { ...template, ...current, [department]: deptObj };
+    const updatedSummary = recalculateSummary(
+      updatedMatrix,
+      department,
+      processName,
+      timeSlot,
+      new Date().toISOString(),
+    );
+
+    transaction.set(docRef, {
+      ...current,
+      [department]: deptObj,
+      personnelOutput,
+      date: dateStr,
+      jobOrderId,
+      createdAt: current.createdAt || serverTimestamp(),
+      updatedAt: serverTimestamp(),
+      lastUpdatedBy: operatorName,
+      isCompleted: Boolean(current.isCompleted),
+      isLocked: Boolean(current.isLocked),
+      summary: updatedSummary,
+    });
   });
 }
