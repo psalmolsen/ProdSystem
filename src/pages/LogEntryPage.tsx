@@ -14,11 +14,11 @@ import {
   X,
 } from "lucide-react";
 import { PageShell, Panel } from "@/components/app/page-shell";
-import { STATIONS, TIME_SLOTS } from "@/config/stations";
+import { STATIONS, TIME_SLOTS, EXTENDED_TIME_SLOTS } from "@/config/stations";
 import { CustomSelect } from "@/components/ui/custom-select";
-import type { TimeSlot as LegacyTimeSlot } from "@/config/stations";
 import type { StationId } from "@/types/tracker";
 import type { JobOrder } from "@/types/jobOrder";
+import type { TimeSlot as LegacyTimeSlot } from "@/config/stations";
 import type { DepartmentName } from "@/constants/departments";
 import type { TimeSlot } from "@/constants/timeSlots";
 import { createJobOrder, getAllJobOrders } from "@/services/firestore/jobOrderService";
@@ -99,7 +99,9 @@ const DEPT_TABS: {
 ];
 
 // ── Mapping Helpers ────────────────────────────────────────────────────────────
-function mapTimeSlotToEngine(slot: LegacyTimeSlot): TimeSlot {
+function mapTimeSlotToEngine(slot: string): TimeSlot {
+  if (slot === "5pm-7pm") return "5-7";
+  if (slot === "7pm-9pm") return "7-9";
   switch (slot) {
     case "6am–8am":
       return "6-8";
@@ -115,6 +117,15 @@ function mapTimeSlotToEngine(slot: LegacyTimeSlot): TimeSlot {
       return "6-8";
   }
 }
+
+const TIME_SLOT_OPTIONS = [
+  ...TIME_SLOTS.map((slot) => ({ value: slot, label: slot })),
+  ...EXTENDED_TIME_SLOTS.map((slot) => ({
+    value: slot,
+    label: slot === "5pm-7pm" ? "5:00 PM – 7:00 PM" : "7:00 PM – 9:00 PM",
+  })),
+  { value: "custom", label: "Custom time range…" },
+];
 
 function mapSubProcessToEngine(dept: StationId, subProc: string): string {
   if (dept === "CTC1" && subProc === "Sorting/Cleaning Valve") return "Sorting";
@@ -184,6 +195,8 @@ export function LogEntryPage() {
   const [cylinderVariant, setCylinderVariant] = useState<string>("11 kg");
   const [date, setDate] = useState(todayValue());
   const [timeSlot, setTimeSlot] = useState<LegacyTimeSlot | "">("6am–8am");
+  const [customStart, setCustomStart] = useState("");
+  const [customEnd, setCustomEnd] = useState("");
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [savedMessage, setSavedMessage] = useState<string | null>(null);
@@ -332,6 +345,19 @@ export function LogEntryPage() {
     if (!targetJoId && !joNumber) next.jobOrder = "Enter a job order number.";
     if (!date) next.date = "Select a date.";
     if (!timeSlot) next.timeSlot = "Select a time slot.";
+    let engineTimeSlot = "";
+    if (timeSlot === "custom") {
+      const toMinutes = (value: string) => Number(value.slice(0, 2)) * 60 + Number(value.slice(3, 5));
+      if (!customStart || !customEnd) {
+        next.timeSlot = "Choose both a start and end time for the custom range.";
+      } else if (toMinutes(customEnd) <= toMinutes(customStart)) {
+        next.timeSlot = "The end time must be later than the start time.";
+      } else {
+        engineTimeSlot = `${customStart}-${customEnd}`;
+      }
+    } else if (timeSlot) {
+      engineTimeSlot = mapTimeSlotToEngine(timeSlot);
+    }
 
     // Gather filled rows across ALL departments
     let totalFilled = 0;
@@ -376,8 +402,6 @@ export function LogEntryPage() {
       }
 
       // 2. Save filled entries to Firestore under jobOrders/{joId}/production/{date}
-      const engineTimeSlot = mapTimeSlotToEngine(timeSlot as LegacyTimeSlot);
-
       for (const tab of DEPT_TABS) {
         const filledEntries = filledByDept[tab.id] || [];
         for (const entry of filledEntries) {
@@ -584,9 +608,31 @@ export function LogEntryPage() {
                     <CustomSelect
                       value={timeSlot}
                       onChange={(val) => setTimeSlot(val as LegacyTimeSlot)}
-                      options={TIME_SLOTS.map((s) => ({ value: s, label: s }))}
-                      placeholder="Select a 2-hour shift slot..."
+                      options={TIME_SLOT_OPTIONS}
+                      placeholder="Select a shift slot or custom range..."
                     />
+                    {timeSlot === "custom" && (
+                      <div className="mt-3 grid grid-cols-2 gap-3">
+                        <label className="text-[12px] font-medium text-[#1D1D1F]">
+                          From
+                          <input
+                            type="time"
+                            value={customStart}
+                            onChange={(event) => setCustomStart(event.target.value)}
+                            className="mt-1 h-[42px] w-full rounded-[12px] border border-[#D2D2D7] bg-white px-3 text-[14px] outline-none focus:border-[#1D1D1F] focus:ring-2 focus:ring-[#1D1D1F]/10"
+                          />
+                        </label>
+                        <label className="text-[12px] font-medium text-[#1D1D1F]">
+                          To
+                          <input
+                            type="time"
+                            value={customEnd}
+                            onChange={(event) => setCustomEnd(event.target.value)}
+                            className="mt-1 h-[42px] w-full rounded-[12px] border border-[#D2D2D7] bg-white px-3 text-[14px] outline-none focus:border-[#1D1D1F] focus:ring-2 focus:ring-[#1D1D1F]/10"
+                          />
+                        </label>
+                      </div>
+                    )}
                     {errors.timeSlot && (
                       <p className="mt-1 text-[12px] text-[#ff3b30]">{errors.timeSlot}</p>
                     )}

@@ -9,7 +9,7 @@ import type { Bottleneck } from "@/types/tracker";
 import type { JobOrder } from "@/types/jobOrder";
 import type { ProductionEntry } from "@/types/production";
 import { createJobOrder, getAllJobOrders } from "@/services/firestore/jobOrderService";
-import { getJobOrderProductionStepTotals, getProductionEntriesForStep } from "@/services/firestore/productionService";
+import { getJobOrderProductionStepTotals, getProductionEntriesForStep, getProductionTimeSlotsForDate } from "@/services/firestore/productionService";
 import { todayIsoDate, addDaysToIsoDate } from "@/utils/date";
 import { cn } from "@/lib/utils";
 import { CustomSelect } from "@/components/ui/custom-select";
@@ -25,13 +25,46 @@ function Stat({ label, value }: { label: string; value: number }) {
   );
 }
 
-const SHIFT_OPTIONS = [
-  { value: "6-8", label: "6:00 AM – 8:00 AM" },
-  { value: "8-10", label: "8:00 AM – 10:00 AM" },
-  { value: "11-1", label: "11:00 AM – 1:00 PM" },
-  { value: "1-3", label: "1:00 PM – 3:00 PM" },
-  { value: "3-5", label: "3:00 PM – 5:00 PM" },
-];
+const PRESET_SHIFT_LABELS: Record<string, string> = {
+  "6-8": "6:00 AM – 8:00 AM",
+  "8-10": "8:00 AM – 10:00 AM",
+  "11-1": "11:00 AM – 1:00 PM",
+  "1-3": "1:00 PM – 3:00 PM",
+  "3-5": "3:00 PM – 5:00 PM",
+  "5-7": "5:00 PM – 7:00 PM",
+  "7-9": "7:00 PM – 9:00 PM",
+};
+
+const PRESET_SHIFT_STARTS: Record<string, number> = {
+  "6-8": 360,
+  "8-10": 480,
+  "11-1": 660,
+  "1-3": 780,
+  "3-5": 900,
+  "5-7": 1020,
+  "7-9": 1140,
+};
+
+function formatCustomTime(value: string): string {
+  const [hourValue, minute] = value.split(":");
+  const hour = Number(hourValue);
+  const suffix = hour >= 12 ? "PM" : "AM";
+  const displayHour = hour % 12 || 12;
+  return `${displayHour}:${minute} ${suffix}`;
+}
+
+function formatShiftLabel(slot: string): string {
+  const customRange = /^(\d{2}:\d{2})-(\d{2}:\d{2})$/.exec(slot);
+  return customRange
+    ? `${formatCustomTime(customRange[1])} – ${formatCustomTime(customRange[2])}`
+    : PRESET_SHIFT_LABELS[slot] ?? slot;
+}
+
+function getShiftStartMinutes(slot: string): number {
+  if (slot in PRESET_SHIFT_STARTS) return PRESET_SHIFT_STARTS[slot];
+  const customRange = /^(\d{2}):(\d{2})-/.exec(slot);
+  return customRange ? Number(customRange[1]) * 60 + Number(customRange[2]) : Number.MAX_SAFE_INTEGER;
+}
 
 export function Dashboard() {
   const [jobOrders, setJobOrders] = useState<JobOrder[]>([]);
@@ -42,7 +75,9 @@ export function Dashboard() {
 
   // Date and Shift Slot Filter state
   const [filterDate, setFilterDate] = useState<string>(todayIsoDate());
-  const [filterSlot, setFilterSlot] = useState<string>("6-8");
+  const [filterSlot, setFilterSlot] = useState<string>("All");
+  const [savedTimeSlots, setSavedTimeSlots] = useState<string[]>([]);
+  const [loadingTimeSlots, setLoadingTimeSlots] = useState(false);
 
   const [selectedStep, setSelectedStep] = useState<StepSelection | null>(null);
   const [stepEntries, setStepEntries] = useState<ProductionEntry[]>([]);
@@ -125,6 +160,42 @@ export function Dashboard() {
   useEffect(() => {
     loadStepTotals();
   }, [loadStepTotals]);
+
+  useEffect(() => {
+    if (!selectedJobOrderId) {
+      setSavedTimeSlots([]);
+      setLoadingTimeSlots(false);
+      return;
+    }
+
+    let cancelled = false;
+    setLoadingTimeSlots(true);
+    getProductionTimeSlotsForDate(selectedJobOrderId, filterDate)
+      .then((slots) => {
+        if (!cancelled) {
+          const sortedSlots = [...slots].sort((a, b) => getShiftStartMinutes(a) - getShiftStartMinutes(b));
+          setSavedTimeSlots(sortedSlots);
+          setFilterSlot((current) => current === "All" || sortedSlots.includes(current) ? current : "All");
+        }
+      })
+      .catch((error) => {
+        console.error("Failed to load saved production shifts:", error);
+        if (!cancelled) setSavedTimeSlots([]);
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingTimeSlots(false);
+      });
+
+    return () => { cancelled = true; };
+  }, [selectedJobOrderId, filterDate]);
+
+  const shiftOptions = useMemo(() => [
+    { value: "All", label: "All shifts" },
+    ...savedTimeSlots.map((slot) => ({
+      value: slot,
+      label: slot in PRESET_SHIFT_LABELS ? formatShiftLabel(slot) : `Custom: ${formatShiftLabel(slot)}`,
+    })),
+  ], [savedTimeSlots]);
 
   useEffect(() => {
     if (!selectedJobOrderId || !selectedStep || filterDate === "All") {
@@ -336,10 +407,17 @@ export function Dashboard() {
                 <CustomSelect
                   value={filterSlot}
                   onChange={(val) => setFilterSlot(val)}
-                  options={SHIFT_OPTIONS}
+                  options={shiftOptions}
                   className="w-full sm:w-48"
                 />
               </div>
+              <p className="w-full text-right text-[10px] text-[#6E6E73]">
+                {loadingTimeSlots
+                  ? "Loading saved shifts…"
+                  : savedTimeSlots.length === 0
+                    ? "No shifts have saved output for this job order and date yet."
+                    : "Shifts shown are based on saved output for this job order and date."}
+              </p>
             </header>
 
             <div className="px-2 py-4 sm:px-6 sm:py-8">
@@ -402,7 +480,7 @@ export function Dashboard() {
                     </p>
                     <h3 className="mt-1 text-[17px] font-bold text-[#1D1D1F]">Personnel output</h3>
                     <p className="mt-1 text-[12px] text-[#6E6E73]">
-                      {selectedJobOrder.id} · {filterDate} · {SHIFT_OPTIONS.find((slot) => slot.value === filterSlot)?.label ?? "All shifts"}
+                      {selectedJobOrder.id} · {filterDate} · {formatShiftLabel(filterSlot)}
                     </p>
                   </div>
                   <button
@@ -429,9 +507,16 @@ export function Dashboard() {
                       <ul className="divide-y divide-[#E5E5EA]">
                         {stepEntries.map((entry) => (
                           <li key={entry.id} className="flex items-center justify-between gap-3 px-4 py-3">
-                            <span className="min-w-0 truncate text-[13px] font-medium text-[#1D1D1F]">
-                              {entry.operatorName || "Unnamed operator"}
-                            </span>
+                            <div className="min-w-0">
+                              <p className="truncate text-[13px] font-medium text-[#1D1D1F]">
+                                {entry.operatorName || "Unnamed operator"}
+                              </p>
+                              {filterSlot === "All" && (
+                                <p className="mt-0.5 text-[11px] text-[#6E6E73]">
+                                  {formatShiftLabel(entry.timeSlot)}
+                                </p>
+                              )}
+                            </div>
                             <span className="shrink-0 rounded-full bg-[#F5F5F7] px-3 py-1 text-[12px] font-bold tabular text-[#1D1D1F]">
                               {entry.value} cylinders
                             </span>

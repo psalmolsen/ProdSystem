@@ -69,7 +69,8 @@ export const TIME_SLOTS = [
   "3pm–5pm",
 ] as const;
 
-export type TimeSlot = (typeof TIME_SLOTS)[number];
+export const EXTENDED_TIME_SLOTS = ["5pm-7pm", "7pm-9pm"] as const;
+export type TimeSlot = string;
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 export const stepKey = (station: StationId, subProcess: string): string =>

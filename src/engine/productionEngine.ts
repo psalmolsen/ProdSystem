@@ -16,15 +16,17 @@ export function createProductionTemplate(): FullProductionMatrix {
 
   DEPARTMENTS.forEach((dept) => {
     const processes = PROCESSES_BY_DEPARTMENT[dept];
-    const deptMatrix: Record<string, Record<TimeSlot, number>> = {};
+    const deptMatrix: Record<string, Record<string, number>> = {};
 
     processes.forEach((proc) => {
-      const slotValues: Record<TimeSlot, number> = {
+      const slotValues: Record<string, number> = {
         "6-8": 0,
         "8-10": 0,
         "11-1": 0,
         "1-3": 0,
         "3-5": 0,
+        "5-7": 0,
+        "7-9": 0,
       };
       deptMatrix[proc] = slotValues;
     });
@@ -111,9 +113,15 @@ export function validateProductionValue(value: number): void {
  * Validates time slot against configured TIME_SLOTS.
  */
 export function validateTimeSlot(timeSlot: string): asserts timeSlot is TimeSlot {
-  if (!TIME_SLOTS.includes(timeSlot as TimeSlot)) {
-    throw new Error(`Invalid time slot: "${timeSlot}". Allowed values: ${TIME_SLOTS.join(", ")}`);
+  if (TIME_SLOTS.includes(timeSlot as (typeof TIME_SLOTS)[number])) return;
+  const customRange = /^(\d{2}):(\d{2})-(\d{2}):(\d{2})$/.exec(timeSlot);
+  if (customRange) {
+    const [, startHour, startMinute, endHour, endMinute] = customRange;
+    const start = Number(startHour) * 60 + Number(startMinute);
+    const end = Number(endHour) * 60 + Number(endMinute);
+    if (Number(startHour) < 24 && Number(endHour) < 24 && Number(startMinute) < 60 && Number(endMinute) < 60 && end > start) return;
   }
+  throw new Error(`Invalid time slot: "${timeSlot}". Choose a preset or a valid custom range.`);
 }
 
 /**

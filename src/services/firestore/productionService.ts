@@ -226,6 +226,27 @@ export async function getProductionEntriesForStep(params: {
   );
 }
 
+/** Lists non-empty slot keys so the dashboard can review custom time ranges. */
+export async function getProductionTimeSlotsForDate(
+  jobOrderId: string,
+  dateStr: string,
+): Promise<string[]> {
+  const snap = await getDoc(getProductionDocRef(jobOrderId, dateStr));
+  if (!snap.exists()) return [];
+
+  const found = new Set<string>();
+  const data = snap.data();
+  DEPARTMENTS.forEach((department) => {
+    const processes = data[department] as Record<string, Record<string, number>> | undefined;
+    Object.values(processes || {}).forEach((slots) => {
+      Object.entries(slots || {}).forEach(([slot, value]) => {
+        if (typeof value === "number" && value > 0) found.add(slot);
+      });
+    });
+  });
+  return [...found];
+}
+
 /**
  * Adds a production submission to its time slot and personnel total atomically.
  * Validates inputs and updates summary metrics via Production Engine.
